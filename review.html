@@ -316,10 +316,18 @@ async function captureCardFaithful(card,scale){
    }
    if(st.filter&&st.filter.includes('drop-shadow'))st.setProperty('filter','none','important');
  }
- // Render the traffic-light inset highlight as a gradient for Safari PNG export.
+ // Rasterize the circular light and its inset glow together, avoiding Safari border seams.
  for(const el of exportDoc.querySelectorAll('.ume-retro-review .rb-light,.mc .rb-light')){
    const color=el.classList.contains('rb-red')?'#ff6058':el.classList.contains('rb-yellow')?'#ffbd2e':'#55c840';
-   el.style.setProperty('background',`linear-gradient(180deg,rgba(255,255,255,.65) 0%,rgba(255,255,255,.24) 24%,rgba(255,255,255,0) 58%),${color}`,'important');
+   const tile=document.createElement('canvas');tile.width=tile.height=160;
+   const c=tile.getContext('2d');c.scale(16,16);
+   c.beginPath();c.arc(5,5,4.9,0,Math.PI*2);c.fillStyle=color;c.fill();c.save();c.clip();
+   const glow=c.createLinearGradient(0,0,0,5);glow.addColorStop(0,'rgba(255,255,255,.72)');glow.addColorStop(.45,'rgba(255,255,255,.38)');glow.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=glow;c.fillRect(0,0,10,5);c.restore();
+   c.beginPath();c.arc(5,5,4.45,0,Math.PI*2);c.strokeStyle='rgba(0,0,0,.20)';c.lineWidth=.9;c.stroke();
+   el.style.setProperty('background','url("'+tile.toDataURL('image/png')+'") center / 100% 100% no-repeat','important');
+   el.style.setProperty('border-color','transparent','important');
+   el.style.setProperty('background-origin','border-box','important');
+   el.style.setProperty('background-clip','border-box','important');
    el.style.setProperty('box-shadow','none','important');
  }
  // Bake the music information panel's frosted backdrop into the PNG only.
