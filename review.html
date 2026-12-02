@@ -193,7 +193,23 @@ async function captureCardFaithful(card,scale){
  const options={width:rect.width,height:rect.height,pixelRatio:scale,cacheBust:false,skipAutoScale:true,style:{margin:'0',transform:'none'},preferredFontFormat:'woff2'};
  // Let the library copy computed CSS and pseudo-elements from the live DOM.
  // Preload the serialized SVG before drawing, including a second decode for WebKit.
- const svg=await htmlToImage.toSvg(card,options);
+ let svg=await htmlToImage.toSvg(card,options);
+ // WebKit foreignObject can paint blurred outer shadows as opaque rectangles.
+ // Change only the serialized export, never the live preview or its CSS.
+ const commaOutsideParens=/,(?![^()]*\))/;
+ const raw=decodeURIComponent(svg.slice(svg.indexOf(',')+1));
+ const exportDoc=new DOMParser().parseFromString(raw,'image/svg+xml');
+ if(exportDoc.querySelector('parsererror'))throw Error('저장용 SVG 처리 실패');
+ for(const el of exportDoc.querySelectorAll('[style]')){
+   const st=el.style;if(!st)continue;
+   const shadows=st.getPropertyValue('box-shadow');
+   if(shadows&&shadows!=='none'){
+     const keep=shadows.split(commaOutsideParens).filter(v=>/\binset\b/.test(v)||/\b0px 0px 0px\b/.test(v));
+     st.setProperty('box-shadow',keep.join(', ')||'none','important');
+   }
+   if(st.filter&&st.filter.includes('drop-shadow'))st.setProperty('filter','none','important');
+ }
+ svg='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(exportDoc));
  const image=new Image();image.src=svg;await image.decode();
  await new Promise(r=>setTimeout(r,150));
  const canvas=document.createElement('canvas');canvas.width=Math.ceil(rect.width*scale);canvas.height=Math.ceil(rect.height*scale);
