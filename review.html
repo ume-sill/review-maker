@@ -187,16 +187,26 @@ function prepareCapture(doc){for(const svg of doc.querySelectorAll('.ume-retro-r
 // Prefer browser CSS rendering over html2canvas's partial CSS implementation.
 async function captureCardFaithful(card,scale){
  if(!window.htmlToImage)throw Error('정밀 저장 라이브러리 로딩 실패');
+ await document.fonts.ready;
  const rect=card.getBoundingClientRect();
- const canvas=await htmlToImage.toCanvas(card,{width:rect.width,height:rect.height,pixelRatio:scale,cacheBust:false,skipAutoScale:true,style:{margin:'0',transform:'none'}});
- // Verify origin cleanliness before offering the file.
- canvas.getContext('2d').getImageData(0,0,1,1);
- return canvas;
+ const host=document.createElement('div');host.style.cssText=`position:fixed;left:0;top:0;width:${rect.width}px;pointer-events:none;z-index:-1;`;
+ const clone=card.cloneNode(true);host.append(clone);document.body.append(host);
+ try{
+ const originals=[card,...card.querySelectorAll('*')],copies=[clone,...clone.querySelectorAll('*')];
+ for(let i=0;i<originals.length;i++){
+ const from=originals[i],to=copies[i];if(!(to instanceof HTMLElement))continue;
+ const css=getComputedStyle(from);for(const key of ['background','background-image','border-radius','box-shadow','font-family','font-size','line-height','color','object-fit','object-position','transform','backdrop-filter','-webkit-backdrop-filter']){const v=css.getPropertyValue(key);if(v)to.style.setProperty(key,v,'important');}
+ if(from instanceof HTMLImageElement){await from.decode();const c=document.createElement('canvas');const ratio=Math.min(1,1800/Math.max(from.naturalWidth,from.naturalHeight));c.width=Math.max(1,Math.round(from.naturalWidth*ratio));c.height=Math.max(1,Math.round(from.naturalHeight*ratio));c.getContext('2d').drawImage(from,0,0,c.width,c.height);to.removeAttribute('srcset');to.src=c.toDataURL('image/png');await to.decode();}
+ }
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ const canvas=await htmlToImage.toCanvas(clone,{width:rect.width,height:rect.height,pixelRatio:scale,cacheBust:false,skipAutoScale:true,style:{margin:'0',transform:'none'}});
+ canvas.getContext('2d').getImageData(0,0,1,1);return canvas;
+ }finally{host.remove();}
 }
 async function exportPNGCard(card,button,msg,name){
  button.disabled=true;let canvas,err;
  try{
- msg.textContent='PNG 준비 중…';if(!window.html2canvas)throw Error('이미지 저장 라이브러리를 불러오지 못했습니다.');
+ msg.textContent='PNG 준비 중…';if(!window.htmlToImage)throw Error('이미지 저장 라이브러리를 불러오지 못했습니다.');
  await document.fonts.ready;
  for(const img of card.querySelectorAll('img')){if(!img.complete)await new Promise((resolve,reject)=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',()=>reject(Error('사진 로딩 실패')),{once:true})});if(!img.naturalWidth)throw Error('사진을 읽을 수 없습니다.');}
  for(const scale of [2,1]){try{canvas=await captureCardFaithful(card,scale);const blob=await new Promise((resolve,reject)=>{try{canvas.toBlob(b=>b?resolve(b):reject(Error('PNG 변환 실패')),'image/png')}catch(e){reject(e)}});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);msg.textContent='PNG 저장 완료';return;}catch(e){err=e;}finally{if(canvas){canvas.width=0;canvas.height=0;canvas=null;}}}throw Error((err?.message||'정밀 저장 실패')+' — 이 브라우저에서 원본 효과 저장이 제한됩니다. 미리보기 화면을 캡처해 주세요.');
@@ -223,4 +233,17 @@ async function exportAnimatedCard(card,button,msg,name){
 }
 for(const [id,preview,msg,name] of [['gif','preview','msg','review.gif'],['musicGIF','musicPreview','musicMsg','music-card.gif']]){const b=document.getElementById(id);b.onclick=()=>exportAnimatedCard(document.getElementById(preview).firstElementChild,b,document.getElementById(msg),name);}
 
+
+// Exact PNG: crop a native screenshot without re-rendering CSS.
+function exactScreenshot(card,msg,name){
+ const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#fff;overflow:auto;padding:12px;box-sizing:border-box;color:#333;font:14px Galmuri9,sans-serif';
+ const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px';overlay.append(bar);
+ const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;bar.append(b);return b};
+ const preview=card.cloneNode(true);preview.style.margin='0 auto';preview.style.width=Math.min(card.getBoundingClientRect().width,innerWidth-24)+'px';overlay.append(preview);
+ const hint=document.createElement('p');hint.textContent='아이폰 스크린샷을 찍은 뒤 캡처 불러오기를 누르세요. 사진에서 카드의 왼쪽 위와 오른쪽 아래를 차례로 터치하면 PNG로 저장됩니다.';overlay.append(hint);
+ btn('닫기',()=>overlay.remove());const file=document.createElement('input');file.type='file';file.accept='image/*';file.hidden=true;overlay.append(file);btn('캡처 불러오기',()=>file.click());
+ file.onchange=async()=>{if(!file.files[0])return;const u=URL.createObjectURL(file.files[0]);const img=new Image();img.src=u;try{await img.decode();preview.remove();hint.textContent='카드 왼쪽 위 모서리를 터치하세요.';img.style.cssText='display:block;width:100%;height:auto;touch-action:manipulation';overlay.append(img);let first=null;img.onclick=e=>{const r=img.getBoundingClientRect(),x=Math.max(0,Math.min(img.naturalWidth,(e.clientX-r.left)*img.naturalWidth/r.width)),y=Math.max(0,Math.min(img.naturalHeight,(e.clientY-r.top)*img.naturalHeight/r.height));if(!first){first=[x,y];hint.textContent='카드 오른쪽 아래 모서리를 터치하세요.';return;}const w=Math.round(Math.abs(x-first[0])),h=Math.round(Math.abs(y-first[1]));if(w<10||h<10){first=null;hint.textContent='왼쪽 위 모서리를 다시 터치하세요.';return;}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,Math.min(x,first[0]),Math.min(y,first[1]),w,h,0,0,w,h);c.toBlob(blob=>{if(!blob){hint.textContent='PNG 변환 실패';return;}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;bar.append(a);a.textContent='잘라낸 PNG 저장';a.style.cssText='display:inline-block;padding:10px;border:1px solid #aaa;border-radius:6px';hint.textContent='저장 링크를 누르세요. 다시 자르려면 모서리 두 곳을 다시 터치하세요.';first=null;},'image/png');};}catch(e){hint.textContent='캡처 사진을 읽지 못했습니다.';}finally{URL.revokeObjectURL(u);}};
+ document.body.append(overlay);
+}
+for(const [id,pid,mid,name] of [['png','preview','msg','review.png'],['musicPNG','musicPreview','musicMsg','music-card.png']]){const b=document.getElementById(id);if(!b)continue;const exact=document.createElement('button');exact.type='button';exact.textContent='원본 화면 PNG 저장';exact.style.cssText='width:100%;margin-top:6px;grid-column:1/-1';exact.onclick=()=>exactScreenshot(document.getElementById(pid).firstElementChild,document.getElementById(mid),name);b.parentElement.append(exact);}
 </script></html>
