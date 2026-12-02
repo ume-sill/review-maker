@@ -316,6 +316,12 @@ async function captureCardFaithful(card,scale){
    }
    if(st.filter&&st.filter.includes('drop-shadow'))st.setProperty('filter','none','important');
  }
+ // Render the traffic-light inset highlight as a gradient for Safari PNG export.
+ for(const el of exportDoc.querySelectorAll('.ume-retro-review .rb-light,.mc .rb-light')){
+   const color=el.classList.contains('rb-red')?'#ff6058':el.classList.contains('rb-yellow')?'#ffbd2e':'#55c840';
+   el.style.setProperty('background',`linear-gradient(180deg,rgba(255,255,255,.65) 0%,rgba(255,255,255,.24) 24%,rgba(255,255,255,0) 58%),${color}`,'important');
+   el.style.setProperty('box-shadow','none','important');
+ }
  // Bake the music information panel's frosted backdrop into the PNG only.
  // Safari does not reliably render backdrop-filter inside SVG foreignObject.
  const livePanel=card.querySelector('.music-content .body>div:not(.art-placeholder)');
