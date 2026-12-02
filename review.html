@@ -74,7 +74,7 @@
 .ume-retro-review .rb-nav .rb-tool:not(.rb-backforward)>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-family:Galmuri9,sans-serif!important;font-weight:400!important;line-height:1;transform:none;}
 .ume-retro-review .rb-search-icon{top:-1px;}
 
-.ume-retro-review .layout.no-info{grid-template-columns:minmax(0,1fr)}.ume-retro-review .layout.no-info .screen:before{padding-top:56.25%}.ume-retro-review .layout.no-info .screen{box-shadow:0 0 0 1px var(--tone-a4b98b,#a4b98b),0 4px 10px #0003}.ume-retro-review .dialog-next{position:absolute;right:10px;bottom:8px;font-size:8px;color:var(--quote-ink,#fff);line-height:1;-webkit-text-stroke:0.5px var(--tone-53634a,#53634a);paint-order:stroke fill}.ume-retro-review .dialog:has(.dialog-next) .quote{padding-right:12px}
+.ume-retro-review .layout.no-info{grid-template-columns:minmax(0,1fr)}.ume-retro-review .layout.no-info .screen:before{padding-top:56.25%}.ume-retro-review .layout.no-info .screen{box-shadow:0 0 0 1px var(--tone-a4b98b,#a4b98b),0 4px 10px #0003}.ume-retro-review .dialog-next{position:absolute;right:10px;bottom:8px;font-size:8px;color:var(--quote-ink,#fff);line-height:1;-webkit-text-stroke:0;paint-order:normal}.ume-retro-review .dialog:has(.dialog-next) .quote{padding-right:12px}
 .ume-retro-review .screen{box-shadow:0 0 0 1px var(--tone-a4b98b,#a4b98b),0 4px 10px #0003}
 
 /* Keep browser bottom corners rounded independently of Comment. */
@@ -218,8 +218,9 @@ async function captureCardFaithful(card,scale){
    const edge=getComputedStyle(card).getPropertyValue('--tone-a4b98b').trim()||'#a4b98b';
    el.style.setProperty('clip-path','inset(0 round 7px)');
    el.style.setProperty('overflow','hidden');el.style.setProperty('box-shadow','none','important');
+   el.style.setProperty('background','transparent','important');
    const outline=exportDoc.createElementNS(ns,'div');
-   outline.setAttribute('style','position:absolute;inset:0.25px;border:0.75px solid '+edge+';border-radius:6.75px;box-sizing:border-box;pointer-events:none;z-index:20;background:transparent;');
+   outline.setAttribute('style','position:absolute;inset:0;border:0.75px solid '+edge+';border-radius:7px;box-sizing:border-box;pointer-events:none;z-index:20;background:transparent;');
    el.appendChild(outline);
  });
  exportDoc.querySelectorAll('.ume-retro-review .info').forEach(el=>{
@@ -231,8 +232,8 @@ async function captureCardFaithful(card,scale){
  });
  // Clip photo edges to their own rounded border, without changing layout.
  exportDoc.querySelectorAll('.mc .art,.ume-retro-review .poster').forEach(el=>{
-   const radius=el.style.borderTopLeftRadius||'7px';
-   el.style.setProperty('clip-path','inset(0 round '+radius+')');
+   el.style.setProperty('clip-path','none','important');
+   el.style.setProperty('background','transparent','important');
    el.style.setProperty('background-clip','padding-box');
    el.style.setProperty('overflow','hidden');
  });
