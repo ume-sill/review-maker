@@ -219,7 +219,7 @@ async function captureCardFaithful(card,scale){
    el.style.setProperty('clip-path','inset(0 round 7px)');
    el.style.setProperty('overflow','hidden');el.style.setProperty('box-shadow','none','important');
    const outline=exportDoc.createElementNS(ns,'div');
-   outline.setAttribute('style','position:absolute;inset:0;border:1px solid '+edge+';border-radius:7px;box-sizing:border-box;pointer-events:none;z-index:20;background:transparent;');
+   outline.setAttribute('style','position:absolute;inset:0.25px;border:0.75px solid '+edge+';border-radius:6.75px;box-sizing:border-box;pointer-events:none;z-index:20;background:transparent;');
    el.appendChild(outline);
  });
  exportDoc.querySelectorAll('.ume-retro-review .info').forEach(el=>{
@@ -229,6 +229,13 @@ async function captureCardFaithful(card,scale){
    el.style.setProperty('overflow','hidden');
    el.style.setProperty('background-clip','padding-box');
  });
+ // Clip photo edges to their own rounded border, without changing layout.
+ exportDoc.querySelectorAll('.mc .art,.ume-retro-review .poster').forEach(el=>{
+   const radius=el.style.borderTopLeftRadius||'7px';
+   el.style.setProperty('clip-path','inset(0 round '+radius+')');
+   el.style.setProperty('background-clip','padding-box');
+   el.style.setProperty('overflow','hidden');
+ });
  // Use explicit geometry for the two transport glyphs, avoiding oversized cloned pseudo-elements.
  const exportStyle=exportDoc.createElementNS(ns,'style');
  exportStyle.textContent='.mc .controls button[data-export-small]::after{content:none!important;display:none!important}';
@@ -237,7 +244,7 @@ async function captureCardFaithful(card,scale){
    const live=card.querySelectorAll('.controls button:not([data-play])')[i];if(!live)return;
    const cs=getComputedStyle(live,'::after');el.setAttribute('data-export-small','');el.textContent='';
    const glyph=exportDoc.createElementNS(ns,'span');
-   glyph.setAttribute('style','display:block;position:absolute;left:50%;top:50%;width:9px;height:6px;background:'+getComputedStyle(live).color+';clip-path:'+cs.clipPath+';transform:translate(-50%,-50%)'+(live.hasAttribute('data-back')?' scaleX(-1)':'')+';pointer-events:none;');
+   glyph.setAttribute('style','display:block;position:absolute;left:50%;top:50%;width:11px;height:7px;background:'+getComputedStyle(live).color+';clip-path:'+cs.clipPath+';transform:translate(-50%,-50%)'+(live.hasAttribute('data-back')?' scaleX(-1)':'')+';pointer-events:none;');
    el.appendChild(glyph);
  });
  for(const el of exportDoc.querySelectorAll('[style]')){
@@ -282,7 +289,7 @@ async function exportAnimatedCard(card,button,msg,name){
  if(shots.length)tracks.push({img,shots,total});
  }
  const duration=Math.min(15000,Math.max(100,...tracks.map(t=>t.total))),step=Math.max(100,Math.ceil(duration/120)),encoder=GIFEncoder();
- for(let t=0;t<duration;t+=step){for(const tr of tracks){tr.img.src=tr.shots.find(f=>f.end>t%tr.total).src;await tr.img.decode();}const c=await captureCardFaithful(clone,Math.min(2,900/card.getBoundingClientRect().width));const rgba=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const palette=quantize(rgba,256);encoder.writeFrame(applyPalette(rgba,palette),c.width,c.height,{palette,delay:Math.min(step,duration-t),repeat:0});msg.textContent='GIF 저장 중 '+Math.round(100*Math.min(t+step,duration)/duration)+'%';}
+ for(let t=0;t<duration;t+=step){for(const tr of tracks){tr.img.src=tr.shots.find(f=>f.end>t%tr.total).src;await tr.img.decode();}const c=await captureCardFaithful(clone,Math.min(2,900/card.getBoundingClientRect().width));const rgba=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const palette=quantize(rgba,255);const indices=applyPalette(rgba,palette);const transparentIndex=palette.length;palette.push([0,0,0]);for(let i=0;i<indices.length;i++){if(rgba[i*4+3]<128)indices[i]=transparentIndex;}encoder.writeFrame(indices,c.width,c.height,{palette,transparent:true,transparentIndex,dispose:2,delay:Math.min(step,duration-t),repeat:0});msg.textContent='GIF 저장 중 '+Math.round(100*Math.min(t+step,duration)/duration)+'%';}
 
  encoder.finish();const u=URL.createObjectURL(new Blob([encoder.bytes()],{type:'image/gif'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);msg.textContent='GIF 저장 완료';
  }catch(e){msg.textContent='GIF'+' 저장 실패: '+(e.message||'사진 및 인터넷 연결을 확인해 주세요.');console.error(e);}finally{if(clone)for(const img of clone.querySelectorAll('img'))if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);host?.remove();button.disabled=false;}
