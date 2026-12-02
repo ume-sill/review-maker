@@ -316,6 +316,46 @@ async function captureCardFaithful(card,scale){
    }
    if(st.filter&&st.filter.includes('drop-shadow'))st.setProperty('filter','none','important');
  }
+ // Bake the music information panel's frosted backdrop into the PNG only.
+ // Safari does not reliably render backdrop-filter inside SVG foreignObject.
+ const livePanel=card.querySelector('.music-content .body>div:not(.art-placeholder)');
+ const savedPanel=exportDoc.querySelector('.mc .music-content .body>div:not(.art-placeholder)');
+ if(livePanel&&savedPanel){
+   const liveContent=card.querySelector('.music-content'), pr=livePanel.getBoundingClientRect(), br=liveContent.getBoundingClientRect();
+   const pc=getComputedStyle(livePanel), bc=getComputedStyle(liveContent);
+   const w=Math.ceil(br.width*scale), h=Math.ceil(br.height*scale);
+   const bgDoc=exportDoc.cloneNode(true), bgRoot=bgDoc.querySelector('foreignObject');
+   bgDoc.documentElement.setAttribute('width',br.width);bgDoc.documentElement.setAttribute('height',br.height);bgDoc.documentElement.setAttribute('viewBox',`0 0 ${br.width} ${br.height}`);
+   bgRoot.setAttribute('width','100%');bgRoot.setAttribute('height','100%');
+   const bg=bgDoc.createElementNS(ns,'div');
+   bg.setAttribute('style',`width:${br.width}px;height:${br.height}px;box-sizing:border-box;margin:0;background-color:${bc.backgroundColor};background-image:${bc.backgroundImage};background-size:${bc.backgroundSize};background-position:${bc.backgroundPosition};background-repeat:${bc.backgroundRepeat};`);
+   bgRoot.replaceChildren(bg);
+   const bi=new Image();bi.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(bgDoc));await bi.decode();
+   const layer=document.createElement('canvas');layer.width=w;layer.height=h;
+   const lc=layer.getContext('2d');lc.drawImage(bi,0,0,w,h);
+   // Three separable box passes approximate a 2px Gaussian, including on iOS.
+   const pixels=lc.getImageData(0,0,w,h), a=pixels.data, tmp=new Uint8ClampedArray(a.length), radius=Math.max(1,Math.round(2*scale));
+   function pass(src,dst,horizontal){
+     const n=horizontal?w:h, lines=horizontal?h:w, step=horizontal?4:w*4, count=2*radius+1;
+     for(let j=0;j<lines;j++){
+       const base=horizontal?j*w*4:j*4;
+       for(let k=0;k<4;k++){
+         let sum=0;for(let t=-radius;t<=radius;t++)sum+=src[base+Math.max(0,Math.min(n-1,t))*step+k];
+         for(let i=0;i<n;i++){dst[base+i*step+k]=sum/count;sum+=src[base+Math.min(n-1,i+radius+1)*step+k]-src[base+Math.max(0,i-radius)*step+k];}
+       }
+     }
+   }
+   for(let i=0;i<3;i++){pass(a,tmp,true);pass(tmp,a,false);}lc.putImageData(pixels,0,0);
+   const patch=document.createElement('canvas');patch.width=Math.ceil(pr.width*scale);patch.height=Math.ceil(pr.height*scale);
+   patch.getContext('2d').drawImage(layer,(pr.left-br.left)*w/br.width,(pr.top-br.top)*h/br.height,pr.width*w/br.width,pr.height*h/br.height,0,0,patch.width,patch.height);
+   savedPanel.style.setProperty('background-image',pc.backgroundImage+',url("'+patch.toDataURL('image/png')+'")','important');
+   savedPanel.style.setProperty('background-size','100% 100%,100% 100%','important');
+   savedPanel.style.setProperty('background-position','center,center','important');
+   savedPanel.style.setProperty('background-origin','border-box','important');
+   savedPanel.style.setProperty('background-repeat','no-repeat','important');
+   savedPanel.style.setProperty('backdrop-filter','none','important');savedPanel.style.setProperty('-webkit-backdrop-filter','none','important');
+   layer.width=layer.height=patch.width=patch.height=0;
+ }
  svg='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(exportDoc));
  const image=new Image();image.src=svg;await image.decode();
  await new Promise(r=>setTimeout(r,150));
