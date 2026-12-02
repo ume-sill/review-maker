@@ -200,6 +200,25 @@ async function captureCardFaithful(card,scale){
  const raw=decodeURIComponent(svg.slice(svg.indexOf(',')+1));
  const exportDoc=new DOMParser().parseFromString(raw,'image/svg+xml');
  if(exportDoc.querySelector('parsererror'))throw Error('저장용 SVG 처리 실패');
+ // Keep both browser sections on the exact same horizontal bounds in the export.
+ if(card.matches('.ume-retro-review')){
+   const root=exportDoc.querySelector('.ume-retro-review');
+   if(root){
+     root.style.setProperty('width',rect.width+'px','important');
+     root.style.setProperty('max-width','none','important');
+     root.style.setProperty('padding','0','important');
+     root.style.setProperty('border','0','important');
+     for(const part of Array.from(root.children).filter(e=>e.matches('.rb-chrome,.body'))){
+       part.style.setProperty('width',rect.width+'px','important');
+       part.style.setProperty('max-width','none','important');
+       part.style.setProperty('margin-left','0','important');
+       part.style.setProperty('margin-right','0','important');
+       part.style.setProperty('box-sizing','border-box','important');
+       part.style.setProperty('border-radius','0','important');
+     }
+   }
+ }
+
  // Replace native range controls in the exported SVG with ordinary CSS geometry.
  const liveRanges=card.querySelectorAll('input.seek');
  exportDoc.querySelectorAll('input.seek').forEach((el,i)=>{
@@ -212,7 +231,7 @@ async function captureCardFaithful(card,scale){
    thumb.setAttribute('style','position:absolute;top:50%;left:calc('+pct+'% + '+(5.5-pct*.11)+'px);transform:translate(-50%,-50%);width:11px;height:11px;box-sizing:border-box;border-radius:50%;border:1px solid '+edge+';background:linear-gradient(#fff,'+light+');box-shadow:none;');
    track.appendChild(thumb);el.replaceWith(track);
  });
- // Use the measured live photo box; paint its border once on the final canvas.
+ // Keep the original grid layout; clip the exported photo on the final canvas.
  const ns='http://www.w3.org/1999/xhtml';
  const liveScreen=card.querySelector('.ume-retro-review .screen');
  const screen=exportDoc.querySelector('.ume-retro-review .screen');
@@ -221,43 +240,7 @@ async function captureCardFaithful(card,scale){
    const r=liveScreen.getBoundingClientRect(), cs=getComputedStyle(liveScreen);
    screenBorder={x:r.left-rect.left,y:r.top-rect.top,w:r.width,h:r.height,r:parseFloat(cs.borderTopLeftRadius)||7,color:cs.getPropertyValue('--tone-a4b98b').trim()||'#a4b98b'};
    screen.style.setProperty('box-shadow','none','important');
-   screen.style.setProperty('clip-path','none','important');
-   screen.style.setProperty('background','transparent','important');
-   screen.style.setProperty('width',r.width+'px','important');
-   screen.style.setProperty('height',r.height+'px','important');
-   screen.style.setProperty('overflow','hidden','important');
-   // Freeze the grid's measured geometry so the SVG cannot stretch the photo
-   // beyond the rectangle used by the final canvas border.
-   const liveLayout=liveScreen.parentElement, layout=screen.parentElement;
-   const lr=liveLayout.getBoundingClientRect();
-   layout.style.setProperty('position','relative','important');
-   layout.style.setProperty('height',lr.height+'px','important');
-   layout.style.setProperty('min-height',lr.height+'px','important');
-   screen.style.setProperty('position','absolute','important');
-   screen.style.setProperty('inset','auto','important');
-   screen.style.setProperty('left',(r.left-lr.left)+'px','important');
-   screen.style.setProperty('top',(r.top-lr.top)+'px','important');
-   screen.style.setProperty('min-height','0','important');
-   screen.style.setProperty('max-height',r.height+'px','important');
-   screen.style.setProperty('clip-path','inset(0 round '+cs.borderTopLeftRadius+')','important');
-   const info=layout.querySelector('.info');
-   if(info){
-     const ir=liveLayout.querySelector('.info').getBoundingClientRect();
-     info.style.setProperty('position','absolute','important');
-     info.style.setProperty('inset','auto','important');
-     info.style.setProperty('left',(ir.left-lr.left)+'px','important');
-     info.style.setProperty('top',(ir.top-lr.top)+'px','important');
-     info.style.setProperty('width',ir.width+'px','important');
-     info.style.setProperty('height',ir.height+'px','important');
-   }
  }
- exportDoc.querySelectorAll('.ume-retro-review .info').forEach(el=>{
-   const live=card.querySelector('.info');if(!live)return;
-   const cs=getComputedStyle(live), radius=cs.borderTopLeftRadius;
-   el.style.setProperty('clip-path','inset(0 round '+radius+')');
-   el.style.setProperty('overflow','hidden');
-   el.style.setProperty('background-clip','padding-box');
- });
  // Clip photo edges to their own rounded border, without changing layout.
  exportDoc.querySelectorAll('.mc .art,.ume-retro-review .poster').forEach(el=>{
    el.style.setProperty('clip-path','none','important');
@@ -292,9 +275,25 @@ async function captureCardFaithful(card,scale){
  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,canvas.width,canvas.height);
  await new Promise(r=>setTimeout(r,100));ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
  if(screenBorder){
-   const b=screenBorder;ctx.save();ctx.scale(canvas.width/rect.width,canvas.height/rect.height);
-   const x=b.x+.5,y=b.y+.5,w=b.w-1,h=b.h-1,r=Math.min(Math.max(0,b.r-.5),w/2,h/2);
-   ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.strokeStyle=b.color;ctx.lineWidth=1;ctx.stroke();ctx.restore();
+   const b=screenBorder, sx=canvas.width/rect.width, sy=canvas.height/rect.height;
+   // Render the identical card with only the photo window hidden, retaining its layout.
+   screen.style.setProperty('visibility','hidden','important');
+   const baseImage=new Image();baseImage.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(exportDoc));
+   await baseImage.decode();await new Promise(r=>setTimeout(r,150));
+   const photoLayer=document.createElement('canvas');photoLayer.width=canvas.width;photoLayer.height=canvas.height;
+   photoLayer.getContext('2d').drawImage(canvas,0,0);
+   // Replace the entire photo rectangle plus a small antialiasing margin with clean background.
+   ctx.save();ctx.scale(sx,sy);ctx.beginPath();ctx.rect(b.x-1,b.y-1,b.w+2,b.h+2);ctx.clip();
+   ctx.clearRect(b.x-1,b.y-1,b.w+2,b.h+2);ctx.drawImage(baseImage,0,0,rect.width,rect.height);ctx.restore();
+   const rounded=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();};
+   ctx.save();ctx.scale(sx,sy);rounded(b.x,b.y,b.w,b.h,b.r);ctx.clip();ctx.drawImage(photoLayer,0,0,rect.width,rect.height);ctx.restore();
+   ctx.save();ctx.scale(sx,sy);rounded(b.x+.5,b.y+.5,b.w-1,b.h-1,Math.max(0,b.r-.5));ctx.strokeStyle=b.color;ctx.lineWidth=1;ctx.stroke();ctx.restore();
+   photoLayer.width=0;photoLayer.height=0;
+ }
+ if(card.matches('.ume-retro-review')){
+   const r=parseFloat(getComputedStyle(card).borderTopLeftRadius)||12;
+   ctx.save();ctx.scale(canvas.width/rect.width,canvas.height/rect.height);
+   ctx.globalCompositeOperation='destination-in';ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(r,0);ctx.arcTo(rect.width,0,rect.width,rect.height,r);ctx.arcTo(rect.width,rect.height,0,rect.height,r);ctx.arcTo(0,rect.height,0,0,r);ctx.arcTo(0,0,rect.width,0,r);ctx.closePath();ctx.fill();ctx.restore();
  }
  ctx.getImageData(0,0,1,1);return canvas;
 }
