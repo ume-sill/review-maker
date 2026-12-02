@@ -75,13 +75,15 @@
 .ume-retro-review .rb-search-icon{top:-1px;}
 
 .ume-retro-review .layout.no-info{grid-template-columns:minmax(0,1fr)}.ume-retro-review .layout.no-info .screen:before{padding-top:56.25%}.ume-retro-review .dialog-next{position:absolute;right:10px;bottom:8px;font-size:8px;color:var(--quote-ink,#fff);line-height:1;-webkit-text-stroke:0;paint-order:normal}.ume-retro-review .dialog:has(.dialog-next) .quote{padding-right:12px}
-.ume-retro-review .screen{border:1px solid var(--tone-a4b98b,#a4b98b);box-shadow:0 4px 10px #0003;isolation:isolate}.ume-retro-review .screen>img{display:block;clip-path:inset(0 round 6px)}
+.ume-retro-review .screen{border:1px solid var(--tone-a4b98b,#a4b98b);box-shadow:0 4px 10px #0003;isolation:isolate}.ume-retro-review .screen>img{display:block;clip-path:none}
 
 /* Keep browser bottom corners rounded independently of Comment. */
-.ume-retro-review .body{border-radius:0;padding-bottom:0}.ume-retro-review>.rb-chrome,.ume-retro-review>.body{display:block;width:100%;max-width:none;margin:0;border:0;box-sizing:border-box}.ume-retro-review .window{isolation:isolate}.ume-retro-review .window>.bar,.ume-retro-review .window>.info-body,.ume-retro-review .window>.comment-toggle,.ume-retro-review .window>.comment-text,.ume-retro-review .window>.status{width:100%;margin-left:0;margin-right:0;box-sizing:border-box}.ume-retro-review .info>.bar,.ume-retro-review .comment-toggle{clip-path:inset(0 round 5px 5px 0 0)}.ume-retro-review .comment:not([open])>.comment-toggle{clip-path:inset(0 round 5px)}.ume-retro-review .comment>.status{clip-path:inset(0 round 0 0 5px 5px)}
+.ume-retro-review .body{border-radius:0;padding-bottom:0}.ume-retro-review>.rb-chrome,.ume-retro-review>.body{display:block;width:100%;max-width:none;margin:0;border:0;box-sizing:border-box}.ume-retro-review .window{isolation:isolate}.ume-retro-review .window>.bar,.ume-retro-review .window>.info-body,.ume-retro-review .window>.comment-toggle,.ume-retro-review .window>.comment-text,.ume-retro-review .window>.status{width:100%;margin-left:0;margin-right:0;box-sizing:border-box}.ume-retro-review .info>.bar,.ume-retro-review .comment-toggle{clip-path:none}.ume-retro-review .comment:not([open])>.comment-toggle{clip-path:none}.ume-retro-review .comment>.status{clip-path:none}
 
 .ume-retro-review .card-credit{grid-column:1 / -1;width:100%;justify-self:stretch;text-align:center;font-size:6px;line-height:1.5;padding:3px 8px 7px;opacity:.35;color:inherit}
-.ume-retro-review .rb-titlebar *,.ume-retro-review .rb-nav *,.ume-retro-review .rb-search *,.ume-retro-review .rb-bookmarks *{font-family:Galmuri9,sans-serif!important}
+.ume-retro-review .rb-titlebar *,.ume-retro-review .rb-nav *,.ume-retro-review .rb-search *,.ume-retro-review .rb-bookmarks *{font-family:var(--card-font,Galmuri9),Galmuri9,sans-serif!important}
+
+.ume-retro-review .pair>span:first-child{flex:0 0 auto}.ume-retro-review .pair>span:last-child{flex:1 1 auto;min-width:0;overflow-wrap:normal;word-break:normal;text-align:right}.ume-retro-review .pair:last-child>span:last-child,.ume-retro-review .score{white-space:nowrap;flex-shrink:0}.ume-retro-review .details,.ume-retro-review .rating,.ume-retro-review .info>.bar{flex-shrink:0}.ume-retro-review .quote{max-height:none;overflow:visible}.ume-retro-review .screen>img{inset:0!important;width:100%!important;height:100%!important;clip-path:none!important}.ume-retro-review .screen{background-clip:padding-box}.ume-retro-review .comment>.status{height:auto;min-height:11px;line-height:1.4;flex-shrink:0}.ume-retro-review .window{background-clip:border-box}
 .export-actions .action-buttons{display:flex;flex-direction:column;gap:4px}.export-media,.export-html{display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}.export-media{grid-template-columns:1fr}.export-html{grid-template-columns:repeat(2,minmax(0,1fr))}</style><header><span class="maker-lights" aria-hidden="true"><i></i><i></i><i></i></span><span id="makerHeading">Review Maker</span><span class="maker-version">ume-sill</span></header><nav id="makerTabs"><button id="tabReview" aria-selected="true">Review Maker</button><button id="tabMusic" aria-selected="false">Music Maker</button></nav><main id="reviewPage"><aside><strong>작품 정보 입력</strong><div id="fields"></div><strong style="display:block;margin-top:18px">색상 설정</strong><div id="colors"></div><details><summary style="margin-top:16px;cursor:pointer">부분별 글자 크기 조절</summary><div id="sizes"></div><button id="resetSizes" type="button">글자 크기 기본값 복원</button></details><button id="reset">초기화</button><small>입력 내용은 이 브라우저에 임시 저장됩니다. 업로드한 사진은 HTML에 포함됩니다.</small></aside><section><div class="maker-actions"><div class="actions preview-actions"><span class="action-label">Preview</span><div class="action-buttons"><button id="pc">PC 미리보기</button><button id="mobile">모바일 미리보기</button></div></div><div class="actions export-actions"><span class="action-label">Export</span><div class="action-buttons"><div class="export-media"><button id="png">PNG 저장</button></div><div class="export-html"><button id="save">HTML 저장</button><button id="copy">HTML 복사</button></div></div></div></div><small id="msg" role="status">사진은 직접 업로드하면 이미지 저장이 더 안정적입니다.</small><div id="stage"><div id="preview"></div></div></section></main><script>
 const cardFonts=[['Galmuri9','갈무리9 (기본)'],['DOSSaemmul','도스 샘물'],['DungGeunMo','둥근모꼴'],['DosGothic','도스 고딕'],['DosMyungjo','도스 명조'],['Galmuri7','갈무리7'],['MoonHalo','달무리']];function cardFont(state){return cardFonts.some(([v])=>v===state.cardFont)?state.cardFont:'Galmuri9'}function fontFields(root,state,refresh){let l=document.createElement('label'),sel=document.createElement('select');l.textContent='카드 글꼴';sel.setAttribute('aria-label','카드 글꼴');for(const [v,t] of cardFonts){let o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)}sel.value=cardFont(state);sel.onchange=()=>{let x=window.scrollX,y=window.scrollY;state.cardFont=sel.value;refresh();window.scrollTo(x,y);requestAnimationFrame(()=>window.scrollTo(x,y))};root.prepend(l,sel)}
 function cropValues(state,k){let c=state[k+'Crop']||{};let n=(v,f,a,b)=>Number.isFinite(Number(v))&&v!=null?Math.max(a,Math.min(b,Number(v))):f;return [n(c.x,50,0,100),n(c.y,50,0,100),n(c.z,100,100,250)]}function cropStyle(state,k){let [x,y,z]=cropValues(state,k);if(x===50&&y===50&&z===100)return "";return `object-position:${x}% ${y}%!important;transform-origin:${x}% ${y}%;transform:scale(${z/100});clip-path:inset(${y*(1-100/z)}% ${(100-x)*(1-100/z)}% ${(100-y)*(1-100/z)}% ${x*(1-100/z)}%);`}function cropControls(root,state,k,refresh){let box=document.createElement('details');box.style.cssText='margin:5px 0 8px';let summary=document.createElement('summary');summary.textContent='사진 위치 및 확대 조절';summary.style.cssText='font-size:10px;cursor:pointer;color:#666';box.append(summary);let grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(3,58px);gap:4px;justify-content:center;margin:8px 0';let zoom=document.createElement('div');zoom.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px';let out=document.createElement('output');out.style.cssText='min-width:48px;text-align:center';function sync(){out.textContent=cropValues(state,k)[2]+'%'}function change(key,delta){let [x,y,z]=cropValues(state,k);let c={x,y,z};c[key]=Math.max(key==='z'?100:0,Math.min(key==='z'?250:100,c[key]+delta));state[k+'Crop']=c;apply()}function apply(){let sx=window.scrollX,sy=window.scrollY;sync();refresh();window.scrollTo(sx,sy);requestAnimationFrame(()=>window.scrollTo(sx,sy))}function btn(t,fn,label){let b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',label||t);b.style.cssText='width:58px;min-height:34px;padding:3px;font-size:12px;touch-action:manipulation';b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=fn;return b}for(let item of [null,['↑','y',-1,'위'],null,['←','x',-1,'왼쪽'],['초기화'],['→','x',1,'오른쪽'],null,['↓','y',1,'아래'],null]){grid.append(!item?document.createElement('span'):item.length===1?btn(item[0],()=>{delete state[k+'Crop'];apply()}):btn(item[0],()=>change(item[1],item[2]),item[3]))}zoom.append(btn('−',()=>change('z',-5),'축소'),out,btn('+',()=>change('z',5),'확대'));sync();box.append(grid,zoom);root.append(box)}
@@ -173,7 +175,7 @@ function markup(preview=false){let d=preview?{...data}:data;if(preview)for(const
 @container(max-width:480px){.mc .music-content .body>div:not(.art-placeholder){padding:7px}}
 
 .mc .card-credit{text-align:center;font-size:6px;line-height:1.5;padding:3px 8px 7px;opacity:.35;color:inherit}
-.mc .rb-titlebar *,.mc .rb-nav *,.mc .rb-search *,.mc .rb-bookmarks *{font-family:Galmuri9,sans-serif!important}
+.mc .rb-titlebar *,.mc .rb-nav *,.mc .rb-search *,.mc .rb-bookmarks *{font-family:var(--card-font,Galmuri9),Galmuri9,sans-serif!important}
  .mc .controls button{font-family:Galmuri9,sans-serif!important}
 </style><script>(()=>{const q=id=>document.getElementById(id), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), safe=(s,img=false)=>/^https?:\/\//i.test(s)||(img&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(s))?E(s):'';
 const def={window:'',title:'',artist:'',album:'',rating:'',tag1:'',tag2:'',tag3:'',note:'',art:'',theme:'#c6d98a',ratingInk:'',elapsed:'',remaining:'',sizes:{}};let d={...def};try{Object.assign(d,JSON.parse(localStorage.getItem('ume-music-maker')||'{}'))}catch{};delete d.audio;let mobile=innerWidth<=700;const specs=[['bar','창 제목',11,9],['title','곡 제목',16,12],['artist','아티스트',10,8],['lcd','LCD 문구',10,9],['info','앨범 정보',11,9],['rating','태그',11,9],['note','코멘트',10,8]];const labels={window:'창 제목',title:'곡 제목',artist:'아티스트',album:'앨범 제목',tag1:'태그 1',tag2:'태그 2',tag3:'태그 3',note:'코멘트',art:'앨범 커버',elapsed:'재생 중인 시간 (mm:ss)',remaining:'남은 시간 (mm:ss)'};const hints={window:'Music Library',title:'곡 제목',artist:'아티스트',album:'앨범 제목',rating:'5.0',note:'Comment',elapsed:'00:00',remaining:'--:--'};
@@ -187,12 +189,16 @@ function prepareCapture(doc){for(const svg of doc.querySelectorAll('.ume-retro-r
 // Export the live card at high resolution, retaining original image data.
 async function captureCardFaithful(card,scale){
  if(!window.htmlToImage)throw Error('이미지 저장 라이브러리 로딩 실패');
+ const selected=getComputedStyle(card).getPropertyValue('--card-font').trim()||'Galmuri9';
+ await document.fonts.load('400 16px '+selected,card.textContent);
  await document.fonts.ready;
  const rect=card.getBoundingClientRect();
  for(const img of card.querySelectorAll('img')){await img.decode();if(!img.naturalWidth)throw Error('사진 로딩 실패');}
- const options={width:rect.width,height:rect.height,pixelRatio:scale,cacheBust:false,skipAutoScale:true,style:{margin:'0',transform:'none'},preferredFontFormat:'woff2'};
+ const options={width:rect.width,height:rect.height,pixelRatio:scale,cacheBust:false,skipAutoScale:true,style:{margin:'0',transform:'none'}};
  // Let the library copy computed CSS and pseudo-elements from the live DOM.
  // Preload the serialized SVG before drawing, including a second decode for WebKit.
+ options.fontEmbedCSS=await htmlToImage.getFontEmbedCSS(card,options);
+ if(!options.fontEmbedCSS.includes(selected))throw Error('선택한 글꼴을 저장용 이미지에 포함하지 못했습니다: '+selected);
  let svg=await htmlToImage.toSvg(card,options);
  // WebKit foreignObject can paint blurred outer shadows as opaque rectangles.
  // Change only the serialized export, never the live preview or its CSS.
@@ -200,32 +206,25 @@ async function captureCardFaithful(card,scale){
  const raw=decodeURIComponent(svg.slice(svg.indexOf(',')+1));
  const exportDoc=new DOMParser().parseFromString(raw,'image/svg+xml');
  if(exportDoc.querySelector('parsererror'))throw Error('저장용 SVG 처리 실패');
- // Preserve the actual live border-box dimensions in the exported clone.
- if(card.matches('.ume-retro-review')){
-   const root=exportDoc.querySelector('.ume-retro-review');
-   const selectors=['.rb-chrome','.body','.layout','.screen','.window.info','.window.comment','.info>.bar','.info-body','.comment-toggle','.comment-text','.status'];
-   for(const selector of selectors){
-     const live=card.querySelector(selector), clone=root?.querySelector(selector);
-     if(!live||!clone||!live.getClientRects().length)continue;
-     const r=live.getBoundingClientRect();
-     if(!r.width||!r.height)continue;
-     clone.style.setProperty('box-sizing','border-box','important');
-     clone.style.setProperty('width',r.width+'px','important');
-     clone.style.setProperty('height',r.height+'px','important');
-     clone.style.setProperty('min-width','0','important');
-     clone.style.setProperty('max-width','none','important');
+ // Preserve the computed layout without imposing conflicting child heights.
+ const clonedCard=exportDoc.querySelector('.ume-retro-review,.mc');
+ if(clonedCard){
+   const liveNodes=[card,...card.querySelectorAll('*')], clonedNodes=[clonedCard,...clonedCard.querySelectorAll('*')];
+   // html-to-image inserts style nodes; match element children by tree position instead.
+   function sync(live,clone){
+     const cs=getComputedStyle(live);
+     clone.style?.setProperty('font-family',cs.fontFamily,'important');
+     const lc=[...live.children],cc=[...clone.children].filter(n=>n.localName!=='style');
+     if(lc.length===cc.length)lc.forEach((n,i)=>sync(n,cc[i]));
    }
-   if(root){root.style.setProperty('box-sizing','border-box','important');root.style.setProperty('width',rect.width+'px','important');root.style.setProperty('height',rect.height+'px','important');root.style.setProperty('max-width','none','important');}
-   const layout=root?.querySelector('.layout');
-   if(layout)layout.style.setProperty('grid-template-columns',getComputedStyle(card.querySelector('.layout')).gridTemplateColumns,'important');
-   for(const selector of ['.screen','.window.info','.window.comment']){
-     const live=card.querySelector(selector),clone=root?.querySelector(selector);if(!live||!clone)continue;
-     const cs=getComputedStyle(live),radius=cs.borderTopLeftRadius;
-     clone.style.setProperty('overflow','hidden','important');
-     clone.style.setProperty('clip-path','inset(0 round '+radius+')','important');
-   }
+   sync(card,clonedCard);
+   clonedCard.style.setProperty('box-sizing','border-box','important');
+   clonedCard.style.setProperty('width',rect.width+'px','important');
+   clonedCard.style.setProperty('height',rect.height+'px','important');
+   clonedCard.style.setProperty('max-width','none','important');
+   clonedCard.style.setProperty('overflow','hidden','important');
+   for(const el of clonedCard.querySelectorAll('.screen,.window,.rb-chrome,.body,.status,.comment-toggle,.screen>img,.info>.bar'))el.style.setProperty('clip-path','none','important');
  }
-
  // Replace native range controls in the exported SVG with ordinary CSS geometry.
  const liveRanges=card.querySelectorAll('input.seek');
  exportDoc.querySelectorAll('input.seek').forEach((el,i)=>{
@@ -272,7 +271,7 @@ async function captureCardFaithful(card,scale){
  const canvas=document.createElement('canvas');canvas.width=Math.ceil(rect.width*scale);canvas.height=Math.ceil(rect.height*scale);
  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,canvas.width,canvas.height);
  await new Promise(r=>setTimeout(r,100));ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
- if(card.matches('.ume-retro-review')){
+ if(card.matches('.ume-retro-review,.mc')){
    const r=parseFloat(getComputedStyle(card).borderTopLeftRadius)||12;
    ctx.save();ctx.scale(canvas.width/rect.width,canvas.height/rect.height);
    ctx.globalCompositeOperation='destination-in';ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(r,0);ctx.arcTo(rect.width,0,rect.width,rect.height,r);ctx.arcTo(rect.width,rect.height,0,rect.height,r);ctx.arcTo(0,rect.height,0,0,r);ctx.arcTo(0,0,rect.width,0,r);ctx.closePath();ctx.fill();ctx.restore();
