@@ -80,7 +80,7 @@
 /* Keep browser bottom corners rounded independently of Comment. */
 .ume-retro-review .body{border-radius:0;padding-bottom:0}.ume-retro-review>.rb-chrome,.ume-retro-review>.body{display:block;width:100%;max-width:none;margin:0;border:0;box-sizing:border-box}.ume-retro-review .window{isolation:isolate}.ume-retro-review .window>.bar,.ume-retro-review .window>.info-body,.ume-retro-review .window>.comment-toggle,.ume-retro-review .window>.comment-text,.ume-retro-review .window>.status{width:100%;margin-left:0;margin-right:0;box-sizing:border-box}.ume-retro-review .info>.bar,.ume-retro-review .comment-toggle{clip-path:none}.ume-retro-review .comment:not([open])>.comment-toggle{clip-path:none}.ume-retro-review .comment>.status{clip-path:none}
 
-.ume-retro-review .poster-circle{width:55%;max-width:135px;aspect-ratio:1;margin:0 auto 6px;border:1px solid var(--tone-c4cbb9,#c4cbb9);border-radius:50%;overflow:hidden;position:relative}.ume-retro-review .poster-circle img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}@container (max-width:600px){.ume-retro-review .poster-circle{max-width:80px}}
+.ume-retro-review .poster-circle{width:55%;max-width:135px;aspect-ratio:1;margin:0 auto 6px;border:1px solid var(--tone-c4cbb9,#c4cbb9);border-radius:50%;overflow:hidden;position:relative}.ume-retro-review .poster-circle img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}@container (max-width:600px){.ume-retro-review .poster-circle{max-width:80px}}
 .ume-retro-review .card-credit{grid-column:1 / -1;width:100%;justify-self:stretch;text-align:center;font-size:5px;line-height:1.5;padding:4px 8px 6px;opacity:.35;color:inherit}
 .ume-retro-review .rb-titlebar *,.ume-retro-review .rb-nav *,.ume-retro-review .rb-search *,.ume-retro-review .rb-bookmarks *{font-family:var(--card-font,Galmuri9),Galmuri9,sans-serif!important}
 
@@ -179,7 +179,7 @@ function markup(preview=false){let d=preview?{...data}:data;if(preview)for(const
 .mc .rb-titlebar *,.mc .rb-nav *,.mc .rb-search *,.mc .rb-bookmarks *{font-family:var(--card-font,Galmuri9),Galmuri9,sans-serif!important}
  .mc .controls button{font-family:Galmuri9,sans-serif!important}
 
-.mc .music-comment-box{margin-top:6px;padding:6px 8px;border:1px solid var(--tone-a4b98b,#a4b98b);border-radius:6px;background:var(--mfafbf7,#fafbf7)}.mc .music-comment-box .comment-label{margin-top:0}.mc .music-comment-box .note{margin-bottom:0}
+.mc .music-comment-box{margin-top:6px;padding:6px 8px;border:1px solid var(--tone-a4b98b,#a4b98b);border-radius:6px;background:var(--mfafbf7,#fafbf7)}.mc .music-comment-box .comment-label{margin-top:0;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--tone-a4b98b,#a4b98b)}.mc .music-comment-box .note{margin-bottom:0}
 </style><script>(()=>{const q=id=>document.getElementById(id), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), safe=(s,img=false)=>/^https?:\/\//i.test(s)||(img&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(s))?E(s):'';
 const def={window:'',title:'',artist:'',album:'',rating:'',tag1:'',tag2:'',tag3:'',note:'',art:'',theme:'#c6d98a',ratingInk:'',elapsed:'',remaining:'',sizes:{}};let d={...def};try{Object.assign(d,JSON.parse(localStorage.getItem('ume-music-maker')||'{}'))}catch{};delete d.audio;let mobile=innerWidth<=700;const specs=[['bar','창 제목',11,9],['title','곡 제목',16,12],['artist','아티스트',10,8],['lcd','LCD 문구',10,9],['info','앨범 정보',11,9],['rating','태그',11,9],['note','코멘트',10,8]];const labels={window:'창 제목',title:'곡 제목',artist:'아티스트',album:'앨범 제목',tag1:'태그 1',tag2:'태그 2',tag3:'태그 3',note:'코멘트',art:'앨범 커버',elapsed:'재생 중인 시간 (mm:ss)',remaining:'남은 시간 (mm:ss)'};const hints={window:'Music Library',title:'곡 제목',artist:'아티스트',album:'앨범 제목',rating:'5.0',note:'Comment',elapsed:'00:00',remaining:'--:--'};
 function persist(){try{localStorage.setItem('ume-music-maker',JSON.stringify(d))}catch{q('musicMsg').textContent='저장 공간 부족: 큰 사진은 임시 저장되지 않을 수 있어요.'}}
@@ -273,6 +273,27 @@ async function captureCardFaithful(card,scale){
    el.style.setProperty('background-clip','padding-box');
    el.style.setProperty('overflow','hidden');
  });
+ // Use one circular frame and one rasterized inner photograph, avoiding double clipping.
+ const circle=exportDoc.querySelector('.ume-retro-review .poster-circle'), liveCircle=card.querySelector('.poster-circle');
+ if(circle&&liveCircle){
+   const img=liveCircle.querySelector('img'), cloneImg=circle.querySelector('img');
+   if(img&&cloneImg&&img.naturalWidth&&img.naturalHeight){
+     const cr=liveCircle.getBoundingClientRect(), ir=img.getBoundingClientRect(), cs=getComputedStyle(liveCircle), ic=getComputedStyle(img);
+     const l=parseFloat(cs.borderLeftWidth)||0,t=parseFloat(cs.borderTopWidth)||0,r=parseFloat(cs.borderRightWidth)||0,b=parseFloat(cs.borderBottomWidth)||0;
+     const diameter=Math.min(cr.width,cr.height), w=diameter-l-r,h=diameter-t-b, iw=img.offsetWidth,ih=img.offsetHeight;
+     if(w>0&&h>0&&iw>0&&ih>0){
+       const layer=document.createElement('canvas');layer.width=Math.ceil(w*scale);layer.height=Math.ceil(h*scale);
+       const c=layer.getContext('2d');c.scale(layer.width/w,layer.height/h);c.imageSmoothingQuality='high';
+       const fit=Math.max(iw/img.naturalWidth,ih/img.naturalHeight),dw=img.naturalWidth*fit,dh=img.naturalHeight*fit;
+       const pos=ic.objectPosition.split(/\s+/),off=(v,space)=>v?.endsWith('%')?parseFloat(v)*space/100:(parseFloat(v)||0);
+       const zoom=Math.max(w/ir.width,h/ir.height);
+       c.drawImage(img,(w-ir.width*zoom)/2+off(pos[0],iw-dw)*ir.width/iw*zoom,(h-ir.height*zoom)/2+off(pos[1],ih-dh)*ir.height/ih*zoom,dw*ir.width/iw*zoom,dh*ir.height/ih*zoom);
+       const props={'width':diameter+'px','height':diameter+'px','min-width':diameter+'px','max-width':diameter+'px','min-height':diameter+'px','max-height':diameter+'px','box-sizing':'border-box','border-radius':'50%','background-image':'url("'+layer.toDataURL('image/png')+'")','background-size':'100% 100%','background-position':'center','background-repeat':'no-repeat','background-origin':'padding-box','background-clip':'padding-box','overflow':'hidden','box-shadow':'none','clip-path':'none'};
+       for(const [k,v] of Object.entries(props))circle.style.setProperty(k,v,'important');
+       cloneImg.style.setProperty('visibility','hidden','important');
+     }
+   }
+ }
  // Use explicit geometry for the two transport glyphs, avoiding oversized cloned pseudo-elements.
  const exportStyle=exportDoc.createElementNS(ns,'style');
  exportStyle.textContent='.mc .controls button[data-export-small]::after{content:none!important;display:none!important}';
