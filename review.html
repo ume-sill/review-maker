@@ -225,6 +225,31 @@ async function captureCardFaithful(card,scale){
    clonedCard.style.setProperty('overflow','hidden','important');
    for(const el of clonedCard.querySelectorAll('.screen,.window,.rb-chrome,.body,.status,.comment-toggle,.screen>img,.info>.bar'))el.style.setProperty('clip-path','none','important');
  }
+ // Keep the outer silhouette on the final canvas only, avoiding double antialiasing.
+ if(clonedCard){
+   const set=(el,props)=>{if(el)for(const [k,v] of Object.entries(props))el.style.setProperty(k,v,'important');};
+   set(clonedCard,{'border':'0','border-radius':'0','background':'transparent','box-shadow':'none','overflow':'hidden'});
+   for(const el of clonedCard.children){if(el.localName==='style')continue; if(el.matches('.rb-chrome,.body,.toolbar,.music-content'))set(el,{'width':'100%','max-width':'none','margin-left':'0','margin-right':'0','border-left':'0','border-right':'0','border-radius':'0','box-sizing':'border-box'});}
+   const screen=clonedCard.querySelector('.screen'), liveScreen=card.querySelector('.screen'), photo=screen?.querySelector(':scope > img'), livePhoto=liveScreen?.querySelector(':scope > img');
+   if(screen&&liveScreen){
+     set(screen,{'box-shadow':'none','background-color':'transparent','background-clip':'padding-box','outline':'none'});
+     if(photo&&livePhoto){
+       // Rasterize the photograph into the actual inner frame, preserving object-fit and crop.
+       const sr=liveScreen.getBoundingClientRect(), ir=livePhoto.getBoundingClientRect(), sc=getComputedStyle(liveScreen), ic=getComputedStyle(livePhoto);
+       const l=parseFloat(sc.borderLeftWidth)||0,t=parseFloat(sc.borderTopWidth)||0,r=parseFloat(sc.borderRightWidth)||0,b=parseFloat(sc.borderBottomWidth)||0;
+       const w=sr.width-l-r,h=sr.height-t-b;
+       const layer=document.createElement('canvas');layer.width=Math.max(1,Math.ceil(w*scale));layer.height=Math.max(1,Math.ceil(h*scale));
+       const c=layer.getContext('2d');c.scale(layer.width/w,layer.height/h);c.imageSmoothingQuality='high';
+       const nw=livePhoto.naturalWidth,nh=livePhoto.naturalHeight, iw=livePhoto.offsetWidth,ih=livePhoto.offsetHeight;
+       const fit=Math.max(iw/nw,ih/nh), dw=nw*fit,dh=nh*fit;
+       const pos=ic.objectPosition.split(/\s+/), offset=(v,space)=>v?.endsWith('%')?parseFloat(v)*space/100:(parseFloat(v)||0);
+       const sx=ir.width/iw,sy=ir.height/ih;
+       c.drawImage(livePhoto,ir.left-sr.left-l+offset(pos[0],iw-dw)*sx,ir.top-sr.top-t+offset(pos[1],ih-dh)*sy,dw*sx,dh*sy);
+       set(screen,{'background-image':'url("'+layer.toDataURL('image/png')+'")','background-size':'100% 100%','background-position':'center','background-repeat':'no-repeat','background-origin':'padding-box'});
+       set(photo,{'visibility':'hidden','box-shadow':'none','outline':'none'});
+     }
+   }
+ }
  // Replace native range controls in the exported SVG with ordinary CSS geometry.
  const liveRanges=card.querySelectorAll('input.seek');
  exportDoc.querySelectorAll('input.seek').forEach((el,i)=>{
