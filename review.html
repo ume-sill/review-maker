@@ -226,6 +226,30 @@ async function captureCardFaithful(card,scale){
    screen.style.setProperty('width',r.width+'px','important');
    screen.style.setProperty('height',r.height+'px','important');
    screen.style.setProperty('overflow','hidden','important');
+   // Freeze the grid's measured geometry so the SVG cannot stretch the photo
+   // beyond the rectangle used by the final canvas border.
+   const liveLayout=liveScreen.parentElement, layout=screen.parentElement;
+   const lr=liveLayout.getBoundingClientRect();
+   layout.style.setProperty('position','relative','important');
+   layout.style.setProperty('height',lr.height+'px','important');
+   layout.style.setProperty('min-height',lr.height+'px','important');
+   screen.style.setProperty('position','absolute','important');
+   screen.style.setProperty('inset','auto','important');
+   screen.style.setProperty('left',(r.left-lr.left)+'px','important');
+   screen.style.setProperty('top',(r.top-lr.top)+'px','important');
+   screen.style.setProperty('min-height','0','important');
+   screen.style.setProperty('max-height',r.height+'px','important');
+   screen.style.setProperty('clip-path','inset(0 round '+cs.borderTopLeftRadius+')','important');
+   const info=layout.querySelector('.info');
+   if(info){
+     const ir=liveLayout.querySelector('.info').getBoundingClientRect();
+     info.style.setProperty('position','absolute','important');
+     info.style.setProperty('inset','auto','important');
+     info.style.setProperty('left',(ir.left-lr.left)+'px','important');
+     info.style.setProperty('top',(ir.top-lr.top)+'px','important');
+     info.style.setProperty('width',ir.width+'px','important');
+     info.style.setProperty('height',ir.height+'px','important');
+   }
  }
  exportDoc.querySelectorAll('.ume-retro-review .info').forEach(el=>{
    const live=card.querySelector('.info');if(!live)return;
