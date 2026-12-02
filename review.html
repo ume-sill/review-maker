@@ -212,7 +212,34 @@ async function captureCardFaithful(card,scale){
    thumb.setAttribute('style','position:absolute;top:50%;left:calc('+pct+'% + '+(5.5-pct*.11)+'px);transform:translate(-50%,-50%);width:11px;height:11px;box-sizing:border-box;border-radius:50%;border:1px solid '+edge+';background:linear-gradient(#fff,'+light+');box-shadow:none;');
    track.appendChild(thumb);el.replaceWith(track);
  });
- exportDoc.querySelectorAll('.screen').forEach(el=>{el.style.setProperty('clip-path','inset(0 round 7px)');el.style.setProperty('box-shadow','none','important');el.style.setProperty('border','1px solid '+(getComputedStyle(card).getPropertyValue('--tone-a4b98b').trim()||'#a4b98b'));el.style.setProperty('box-sizing','border-box');});
+ // Keep the original layout dimensions; paint the screen outline inside the clipped edge.
+ const ns='http://www.w3.org/1999/xhtml';
+ exportDoc.querySelectorAll('.screen').forEach(el=>{
+   const edge=getComputedStyle(card).getPropertyValue('--tone-a4b98b').trim()||'#a4b98b';
+   el.style.setProperty('clip-path','inset(0 round 7px)');
+   el.style.setProperty('overflow','hidden');el.style.setProperty('box-shadow','none','important');
+   const outline=exportDoc.createElementNS(ns,'div');
+   outline.setAttribute('style','position:absolute;inset:0;border:1px solid '+edge+';border-radius:7px;box-sizing:border-box;pointer-events:none;z-index:20;background:transparent;');
+   el.appendChild(outline);
+ });
+ exportDoc.querySelectorAll('.ume-retro-review .info').forEach(el=>{
+   const live=card.querySelector('.info');if(!live)return;
+   const cs=getComputedStyle(live), radius=cs.borderTopLeftRadius;
+   el.style.setProperty('clip-path','inset(0 round '+radius+')');
+   el.style.setProperty('overflow','hidden');
+   el.style.setProperty('background-clip','padding-box');
+ });
+ // Use explicit geometry for the two transport glyphs, avoiding oversized cloned pseudo-elements.
+ const exportStyle=exportDoc.createElementNS(ns,'style');
+ exportStyle.textContent='.mc .controls button[data-export-small]::after{content:none!important;display:none!important}';
+ const foreignRoot=exportDoc.querySelector('foreignObject');if(foreignRoot)foreignRoot.firstElementChild.appendChild(exportStyle);
+ exportDoc.querySelectorAll('.mc .controls button:not([data-play])').forEach((el,i)=>{
+   const live=card.querySelectorAll('.controls button:not([data-play])')[i];if(!live)return;
+   const cs=getComputedStyle(live,'::after');el.setAttribute('data-export-small','');el.textContent='';
+   const glyph=exportDoc.createElementNS(ns,'span');
+   glyph.setAttribute('style','display:block;position:absolute;left:50%;top:50%;width:9px;height:6px;background:'+getComputedStyle(live).color+';clip-path:'+cs.clipPath+';transform:translate(-50%,-50%)'+(live.hasAttribute('data-back')?' scaleX(-1)':'')+';pointer-events:none;');
+   el.appendChild(glyph);
+ });
  for(const el of exportDoc.querySelectorAll('[style]')){
    const st=el.style;if(!st)continue;
    const shadows=st.getPropertyValue('box-shadow');
