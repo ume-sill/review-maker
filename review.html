@@ -456,4 +456,19 @@ main>section>.maker-actions button#png,main>section>.maker-actions button#musicP
 main>section>.maker-actions button:active{background:#e2e2e2}
 @media(max-width:700px){main>aside .maker-field-group{padding:11px;margin-bottom:10px}main>aside .maker-group-title{font-size:12px}main>aside label{font-size:11px}main>aside .review-size-stepper button{width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important}main>aside .review-size-stepper span{font-size:11px!important}main>aside .maker-display-options label{font-size:11px}main>section>.maker-actions .actions{padding:7px 8px}}
 </style>
+<style id="maker-mobile-sticky-preview">
+/* Only the live maker preview follows the mobile page scroll. */
+@media(max-width:700px){
+  main:not([hidden]){display:flex;flex-direction:column;gap:0}
+  main>section{display:contents}
+  main>section>.maker-actions{order:-3}
+  main>section>small{order:-2}
+  main>section>#stage,main>section>#musicStage{
+    order:-1;position:sticky;top:0;z-index:20;background:#fff;
+    max-height:45vh;max-height:45dvh;flex:none;min-width:0;
+    overscroll-behavior:contain;
+  }
+  main>aside{order:0;margin-top:10px}
+}
+</style>
 </html>
