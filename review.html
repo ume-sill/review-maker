@@ -116,11 +116,6 @@
 .ume-retro-review[data-window-preset="glass-milky"] .window{border-color:var(--wp-soft)}
 .ume-retro-review[data-window-preset="glass-milky"] .rb-titlebar{min-height:28px}
 /* Windows XP: Luna-inspired gloss, classic three rectangular controls. */
-.ume-retro-review[data-window-preset="xp"]{--wp-radius:9px;--wp-chrome:linear-gradient(var(--wp-white),var(--wp-mist));--wp-button:linear-gradient(#fff,var(--wp-mist) 45%,var(--wp-mid) 51%,var(--wp-soft));--wp-panel:var(--wp-white);padding:3px}
-.ume-retro-review[data-window-preset="xp"] :is(.rb-titlebar,.metal,.bar,.comment-label){background:linear-gradient(var(--wp-mist),var(--wp-soft) 46%,var(--wp-mid) 49%,var(--wp-soft));color:var(--wp-ink);border-color:var(--wp-edge);box-shadow:inset 0 1px #fff9}
-.ume-retro-review[data-window-preset="xp"] .rb-titlebar{border-radius:5px 5px 0 0;border:1px solid var(--wp-edge)}
-.ume-retro-review[data-window-preset="xp"] :is(.rb-tool,.rb-search,.rb-address){border-radius:3px}
-.ume-retro-review[data-window-preset="xp"] .screen{border-radius:4px}
 /* Windows Aero: reflection across glass frame; gradients remain exportable. */
 .ume-retro-review[data-window-preset="aero"]{--wp-radius:12px;--wp-border:var(--wp-deep);--wp-chrome:linear-gradient(112deg,#ffffffd9 0%,#ffffff12 39%,#ffffffae 50%,#ffffff1a 61%,#ffffff84 100%),linear-gradient(180deg,var(--wp-mist),var(--wp-mid),var(--wp-soft));--wp-button:linear-gradient(#fff,var(--wp-mist) 45%,var(--wp-mid) 50%,var(--wp-white));padding:5px;box-shadow:inset 0 0 0 1px #ffffffdb,0 5px 12px #0000001c}
 .ume-retro-review[data-window-preset="aero"] .rb-chrome{border-radius:7px 7px 0 0;border:1px solid #ffffffbb}
@@ -141,6 +136,37 @@
 .ume-retro-review:is([data-window-preset="xp"],[data-window-preset="aero"]) .info .bar .light::after{content:'×';display:block;color:#fff;text-shadow:none;text-align:center;font:9px/8px Arial,sans-serif!important}
 .ume-retro-review:is([data-window-preset="xp"],[data-window-preset="aero"]) .comment-toggle .pill{border-radius:3px;border-color:var(--wp-border)}
 .ume-retro-review:is([data-window-preset="xp"],[data-window-preset="aero"]) .status{background:var(--wp-mist)}
+/* Windows XP: themed Luna browser chrome */
+.ume-retro-review[data-window-preset="xp"]{
+ --wp-radius:7px;--wp-chrome:linear-gradient(#ffffff,var(--wp-mist));--wp-button:linear-gradient(#fff,#ededed 49%,#d7d7d7 51%,#f2f2f2);--wp-panel:var(--wp-white);--wp-border:var(--wp-edge);
+ --xp-title:linear-gradient(to bottom,var(--wp-soft) 0%,var(--wp-main) 9%,var(--wp-deep) 35%,var(--wp-edge) 74%,var(--wp-deep) 100%);
+ --xp-key:linear-gradient(to bottom,var(--wp-soft) 0%,var(--wp-mid) 35%,var(--wp-deep) 50%,var(--wp-edge) 100%);
+ border:2px solid var(--wp-edge);border-radius:7px 7px 1px 1px;padding:0;background:var(--wp-white);box-shadow:0 4px 10px #0002;
+}
+.ume-retro-review[data-window-preset="xp"] :is(.rb-titlebar,.metal,.bar,.comment-label){background:var(--xp-title);color:#fff;border-color:var(--wp-edge);text-shadow:0 1px 1px #0006;box-shadow:inset 0 1px 1px #ffffffb0,inset 0 -1px #0003}
+.ume-retro-review[data-window-preset="xp"] .rb-titlebar{border-radius:4px 4px 0 0;border:0;border-bottom:1px solid var(--wp-edge);height:27px;min-height:27px;padding-left:22px;padding-right:66px}
+.ume-retro-review[data-window-preset="xp"] .rb-titlebar .rb-title{color:#fff;text-shadow:0 1px 1px #0008}
+.ume-retro-review[data-window-preset="xp"] .rb-chrome{background:linear-gradient(#fff,#f1f3f7 60%,#e3e7ed);box-shadow:inset 0 -1px #aab3c0}
+.ume-retro-review[data-window-preset="xp"] .wp-app{width:11px;height:11px;border-radius:50%;border:1px solid #4b8c40;background:radial-gradient(circle at 35% 25%,#f6ffda 0%,#a6e37b 30%,#54af42 66%,#2d832e 100%);box-shadow:0 1px 1px #0003}
+.ume-retro-review[data-window-preset="xp"] .wp-app i{display:none}
+.ume-retro-review[data-window-preset="xp"] .wp-control{width:17px;height:17px;border-radius:3px;border:1px solid #ffffffda;color:#fff;background:var(--xp-key);box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 1px #0003,0 1px 1px #0003;text-shadow:0 1px 1px #0006}
+.ume-retro-review[data-window-preset="xp"] .wp-close{background:linear-gradient(#ffd0b6,#f08b62 38%,#d54a2c 70%,#b93a20);border-color:#ffdfd5;color:#fff}
+.ume-retro-review[data-window-preset="xp"] .window{border-radius:5px 5px 1px 1px;border-color:var(--wp-edge);box-shadow:0 1px 3px #0002}
+.ume-retro-review[data-window-preset="xp"] .screen{border-radius:3px}
+.ume-retro-review[data-window-preset="xp"] .bar{border-radius:3px 3px 0 0}
+.ume-retro-review[data-window-preset="xp"] .status{background:linear-gradient(#fff,#e7ebf0);border-color:#aeb8c8;color:#626d7d}
+.ume-retro-review[data-window-preset="xp"] .info .bar .light{border-color:#ffdfd5;background:linear-gradient(#ffc5a7,#e46a43 50%,#c8462d);box-shadow:inset 0 1px #fff9}
+.ume-retro-review[data-window-preset="xp"] .comment-toggle .pill{background:var(--xp-key);border-color:#fff9;color:#fff;box-shadow:inset 0 1px #fff8}
+.ume-retro-review[data-window-preset="xp"] .rb-toolbar{padding:4px 7px;gap:5px;border-bottom:1px solid #bec6d3;background:linear-gradient(#fff,#f1f3f7)}
+.ume-retro-review[data-window-preset="xp"] .rb-nav{gap:4px}
+.ume-retro-review[data-window-preset="xp"] .rb-tool{background:var(--wp-button);border:1px solid #a3aab4;border-radius:3px;color:#6e7782;box-shadow:inset 0 1px #fff;}
+.ume-retro-review[data-window-preset="xp"] .rb-backforward{background:transparent;border:0;box-shadow:none;width:42px;gap:3px}
+.ume-retro-review[data-window-preset="xp"] .rb-backforward span{display:grid;place-items:center;flex-shrink:0;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 36% 25%,#fff,#b4b9c2 68%,#9199a4);border:1px solid #b6bec9;color:#fff;text-shadow:0 1px #0003;font-size:11px}
+.ume-retro-review[data-window-preset="xp"] .rb-address{border-radius:0;border:1px solid #8b9aae;box-shadow:inset 0 1px 2px #667b9529;background:#fff;color:#465364}
+.ume-retro-review[data-window-preset="xp"] .rb-search{border-radius:2px;background:linear-gradient(#fff,#f0f1f3);border-color:#a6afbd;color:#687380;box-shadow:inset 0 1px #fff}
+.ume-retro-review[data-window-preset="xp"] .rb-bookmarks{min-height:17px;padding:2px 9px 3px;background:linear-gradient(#fff,#e7ebf1);color:#586576;border-bottom:1px solid #b9c3d2;text-shadow:none}
+.ume-retro-review[data-window-preset="xp"] .rb-address::before{content:'Address';font-size:7px;color:#707986;flex-shrink:0}
+@container(max-width:600px){.ume-retro-review[data-window-preset="xp"] .rb-address::before{display:none}.ume-retro-review[data-window-preset="xp"] .rb-toolbar{gap:4px;padding:3px 5px}.ume-retro-review[data-window-preset="xp"] .rb-backforward{width:35px;gap:2px}.ume-retro-review[data-window-preset="xp"] .rb-backforward span{width:16px;height:16px}.ume-retro-review[data-window-preset="xp"] .rb-search{width:62px}}
 </style><style>
 main>section>.maker-project-actions{display:block;margin-top:7px;border-color:#e0e0e0;border-radius:9px;background:#fdfdfd;padding:7px 8px}.maker-project-actions input[hidden]{display:none!important}.maker-project-actions .action-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.maker-project-actions .action-buttons button{width:100%;min-width:0;white-space:nowrap;padding:4px 3px;font-size:10px;min-height:26px}
 </style><header><span class="maker-lights" aria-hidden="true"><i></i><i></i><i></i></span><span id="makerHeading">Review Maker</span><span class="maker-version">ume-sill</span></header><nav id="makerTabs"><button id="tabReview" aria-selected="true">Review Maker</button><button id="tabMusic" aria-selected="false">Music Maker</button></nav><main id="reviewPage"><aside><div id="reviewFont" style="margin-bottom:14px"></div><strong>내용 입력</strong><div id="fields"></div><strong style="display:block;margin-top:18px">색상 설정</strong><div id="colors"></div><details><summary style="margin-top:16px;cursor:pointer">기타 글자 크기 조절</summary><div id="sizes"></div><button id="resetSizes" type="button">글자 크기 기본값 복원</button></details><button id="reset">초기화</button><small>입력 내용은 이 브라우저에 임시 저장됩니다. 업로드한 사진은 HTML에 포함됩니다.</small></aside><section><div class="maker-actions"><div class="actions preview-actions"><span class="action-label">Preview</span><div class="action-buttons"><button id="pc">PC 미리보기</button><button id="mobile">모바일 미리보기</button></div></div><div class="actions export-actions"><span class="action-label">Export</span><div class="action-buttons"><div class="export-media"><button id="png">PNG 저장</button></div><div class="export-html"><button id="save">HTML 저장</button><button id="copy">HTML 복사</button></div></div></div></div><div class="actions maker-project-actions"><span class="action-label">Project</span><div class="action-buttons"><button type="button" id="reviewProjectSave">작업 파일 저장</button><button type="button" id="reviewProjectLoad">불러오기</button></div><input type="file" id="reviewProjectFile" accept=".json,application/json" hidden></div><small id="msg" role="status">사진은 직접 업로드하면 이미지 저장이 더 안정적입니다.</small><div id="stage"><div id="preview"></div></div></section></main><script>
@@ -336,11 +362,6 @@ function markup(preview=false){let d=preview?{...data}:data;if(preview)for(const
 .mc[data-window-preset="glass-milky"] .window{border-color:var(--wp-soft)}
 .mc[data-window-preset="glass-milky"] .rb-titlebar{min-height:28px}
 /* Windows XP: Luna-inspired gloss, classic three rectangular controls. */
-.mc[data-window-preset="xp"]{--wp-radius:9px;--wp-chrome:linear-gradient(var(--wp-white),var(--wp-mist));--wp-button:linear-gradient(#fff,var(--wp-mist) 45%,var(--wp-mid) 51%,var(--wp-soft));--wp-panel:var(--wp-white);padding:3px}
-.mc[data-window-preset="xp"] :is(.rb-titlebar,.metal,.bar,.comment-label){background:linear-gradient(var(--wp-mist),var(--wp-soft) 46%,var(--wp-mid) 49%,var(--wp-soft));color:var(--wp-ink);border-color:var(--wp-edge);box-shadow:inset 0 1px #fff9}
-.mc[data-window-preset="xp"] .rb-titlebar{border-radius:5px 5px 0 0;border:1px solid var(--wp-edge)}
-.mc[data-window-preset="xp"] :is(.rb-tool,.rb-search,.rb-address){border-radius:3px}
-.mc[data-window-preset="xp"] .screen{border-radius:4px}
 /* Windows Aero: reflection across glass frame; gradients remain exportable. */
 .mc[data-window-preset="aero"]{--wp-radius:12px;--wp-border:var(--wp-deep);--wp-chrome:linear-gradient(112deg,#ffffffd9 0%,#ffffff12 39%,#ffffffae 50%,#ffffff1a 61%,#ffffff84 100%),linear-gradient(180deg,var(--wp-mist),var(--wp-mid),var(--wp-soft));--wp-button:linear-gradient(#fff,var(--wp-mist) 45%,var(--wp-mid) 50%,var(--wp-white));padding:5px;box-shadow:inset 0 0 0 1px #ffffffdb,0 5px 12px #0000001c}
 .mc[data-window-preset="aero"] .rb-chrome{border-radius:7px 7px 0 0;border:1px solid #ffffffbb}
@@ -361,6 +382,30 @@ function markup(preview=false){let d=preview?{...data}:data;if(preview)for(const
 .mc:is([data-window-preset="xp"],[data-window-preset="aero"]) .info .bar .light::after{content:'×';display:block;color:#fff;text-shadow:none;text-align:center;font:9px/8px Arial,sans-serif!important}
 .mc:is([data-window-preset="xp"],[data-window-preset="aero"]) .comment-toggle .pill{border-radius:3px;border-color:var(--wp-border)}
 .mc:is([data-window-preset="xp"],[data-window-preset="aero"]) .status{background:var(--wp-mist)}
+/* Windows XP: themed Luna browser chrome */
+.mc[data-window-preset="xp"]{
+ --wp-radius:7px;--wp-chrome:linear-gradient(#ffffff,var(--wp-mist));--wp-button:linear-gradient(#fff,#ededed 49%,#d7d7d7 51%,#f2f2f2);--wp-panel:var(--wp-white);--wp-border:var(--wp-edge);
+ --xp-title:linear-gradient(to bottom,var(--wp-soft) 0%,var(--wp-main) 9%,var(--wp-deep) 35%,var(--wp-edge) 74%,var(--wp-deep) 100%);
+ --xp-key:linear-gradient(to bottom,var(--wp-soft) 0%,var(--wp-mid) 35%,var(--wp-deep) 50%,var(--wp-edge) 100%);
+ border:2px solid var(--wp-edge);border-radius:7px 7px 1px 1px;padding:0;background:var(--wp-white);box-shadow:0 4px 10px #0002;
+}
+.mc[data-window-preset="xp"] :is(.rb-titlebar,.metal,.bar,.comment-label){background:var(--xp-title);color:#fff;border-color:var(--wp-edge);text-shadow:0 1px 1px #0006;box-shadow:inset 0 1px 1px #ffffffb0,inset 0 -1px #0003}
+.mc[data-window-preset="xp"] .rb-titlebar{border-radius:4px 4px 0 0;border:0;border-bottom:1px solid var(--wp-edge);height:27px;min-height:27px;padding-left:22px;padding-right:66px}
+.mc[data-window-preset="xp"] .rb-titlebar .rb-title{color:#fff;text-shadow:0 1px 1px #0008}
+.mc[data-window-preset="xp"] .rb-chrome{background:linear-gradient(#fff,#f1f3f7 60%,#e3e7ed);box-shadow:inset 0 -1px #aab3c0}
+.mc[data-window-preset="xp"] .wp-app{width:11px;height:11px;border-radius:50%;border:1px solid #4b8c40;background:radial-gradient(circle at 35% 25%,#f6ffda 0%,#a6e37b 30%,#54af42 66%,#2d832e 100%);box-shadow:0 1px 1px #0003}
+.mc[data-window-preset="xp"] .wp-app i{display:none}
+.mc[data-window-preset="xp"] .wp-control{width:17px;height:17px;border-radius:3px;border:1px solid #ffffffda;color:#fff;background:var(--xp-key);box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 1px #0003,0 1px 1px #0003;text-shadow:0 1px 1px #0006}
+.mc[data-window-preset="xp"] .wp-close{background:linear-gradient(#ffd0b6,#f08b62 38%,#d54a2c 70%,#b93a20);border-color:#ffdfd5;color:#fff}
+.mc[data-window-preset="xp"] .window{border-radius:5px 5px 1px 1px;border-color:var(--wp-edge);box-shadow:0 1px 3px #0002}
+.mc[data-window-preset="xp"] .screen{border-radius:3px}
+.mc[data-window-preset="xp"] .bar{border-radius:3px 3px 0 0}
+.mc[data-window-preset="xp"] .status{background:linear-gradient(#fff,#e7ebf0);border-color:#aeb8c8;color:#626d7d}
+.mc[data-window-preset="xp"] .info .bar .light{border-color:#ffdfd5;background:linear-gradient(#ffc5a7,#e46a43 50%,#c8462d);box-shadow:inset 0 1px #fff9}
+.mc[data-window-preset="xp"] .comment-toggle .pill{background:var(--xp-key);border-color:#fff9;color:#fff;box-shadow:inset 0 1px #fff8}
+.mc[data-window-preset="xp"] .music-comment-box{padding:0;overflow:hidden;border-radius:5px 5px 1px 1px;border-color:var(--wp-edge)}
+.mc[data-window-preset="xp"] .music-comment-box .comment-label{padding:4px 7px;margin:0;opacity:1;border-bottom:1px solid var(--wp-edge)}
+.mc[data-window-preset="xp"] .music-comment-box .note{padding:5px 7px;margin:0}
 </style><script>(()=>{const q=id=>document.getElementById(id), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), safe=(s,img=false)=>/^https?:\/\//i.test(s)||(img&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(s))?E(s):'';
 const def={windowPreset:'classic',window:'',title:'',artist:'',album:'',rating:'',tag1:'',tag2:'',tag3:'',note:'',noteTitleMode:'Comment',noteTitleCustom:'',art:'',artSize:100,theme:'#c6d98a',ratingInk:'',elapsed:'',remaining:'',sizes:{}};let d={...def};try{Object.assign(d,JSON.parse(localStorage.getItem('ume-music-maker')||'{}'))}catch{};delete d.audio;let mobile=innerWidth<=700;const specs=[['bar','창 제목',11,9],['title','곡 제목',16,12],['artist','아티스트',10,8],['lcd','LCD 문구',10,9],['info','앨범 정보',11,9],['rating','태그',11,9],['note','코멘트',10,8]];const labels={window:'창 제목',art:'앨범 커버',elapsed:'재생 중인 시간 (mm:ss)',remaining:'남은 시간 (mm:ss)',title:'곡 제목',artist:'아티스트',album:'앨범 제목',tag1:'태그 1',tag2:'태그 2',tag3:'태그 3',note:'코멘트'};const hints={window:'Music Library',title:'곡 제목',artist:'아티스트',album:'앨범 제목',rating:'5.0',note:'Comment',elapsed:'00:00',remaining:'--:--'};function artSizeValue(){const n=Number(d.artSize);return Number.isFinite(n)&&n>0?Math.max(60,Math.min(180,Math.round(n/10)*10)):100}function artFrameStyle(){const factor=artSizeValue()*.78/100;const track=Math.max(1,1.65*factor/(2.65-factor));return `--album-width:${Math.min(100,factor*100)}%;--album-track:${track}fr`}function artSizeControls(root){let wrap=document.createElement('div');wrap.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0 4px';let label=document.createElement('label');label.textContent='앨범 커버 크기';label.style.margin='0';let row=document.createElement('div');row.className='review-size-stepper';row.style.cssText='display:flex;align-items:center;gap:0;flex-shrink:0;border:1px solid #e1e1e1;border-radius:5px;background:#fafafa';let minus=document.createElement('button'),plus=document.createElement('button'),out=document.createElement('span');minus.type=plus.type='button';minus.textContent='−';plus.textContent='+';minus.setAttribute('aria-label','앨범 커버 크기 줄이기');plus.setAttribute('aria-label','앨범 커버 크기 늘리기');out.style.cssText='min-width:34px;text-align:center;font-size:10px;color:#888;font-variant-numeric:tabular-nums';minus.style.cssText=plus.style.cssText='min-width:23px!important;min-height:21px!important;height:21px;padding:0!important;font-size:11px!important;margin:0;border:0;background:transparent;box-shadow:none;color:#777;line-height:1';function show(){let n=artSizeValue();out.textContent=n+'%';minus.disabled=n<=60;plus.disabled=n>=180}function change(delta){d.artSize=Math.max(60,Math.min(180,artSizeValue()+delta));show();render()}minus.onclick=()=>change(-10);plus.onclick=()=>change(10);row.append(minus,out,plus);wrap.append(label,row);root.append(wrap);show()}
 function persist(){try{localStorage.setItem('ume-music-maker',JSON.stringify(d))}catch{q('musicMsg').textContent='저장 공간 부족: 큰 사진은 임시 저장되지 않을 수 있어요.'}}
