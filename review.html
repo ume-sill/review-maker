@@ -860,4 +860,21 @@ main>aside label{font-size:11px;color:#656565}main>aside input:not([type=file]):
 <script>
 for(const editor of document.querySelectorAll('.maker-editor')){const buttons=editor.querySelectorAll('[data-editor-tab]'),panels=editor.querySelectorAll('[data-editor-panel]');for(const button of buttons)button.addEventListener('click',()=>{for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));for(const p of panels)p.hidden=p.dataset.editorPanel!==button.dataset.editorTab;});}
 </script>
+
+<style id="maker-navigation-refinement">
+/* Maker only: keep exported cards untouched. */
+main>section>.maker-actions>.actions:not(.export-actions)>.action-buttons{
+  grid-template-columns:minmax(0,1fr);gap:4px;
+}
+main>aside.maker-editor select{font-size:12px!important;line-height:1.4;min-height:32px;padding:6px 9px}
+@media(max-width:700px){main>aside.maker-editor select{font-size:13px!important;min-height:34px}}
+#makerBackToTop{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:1000;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #c9c9c9;border-radius:50%;background:linear-gradient(#fff,#eee);color:#666;box-shadow:0 2px 6px #0002;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#makerBackToTop[hidden]{display:none!important}
+#makerBackToTop:active{background:#e7e7e7}
+#makerBackToTop:focus-visible{outline:2px solid #888;outline-offset:2px}
+</style>
+<button id="makerBackToTop" type="button" aria-label="맨 위로 이동" title="맨 위로 이동" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button>
+<script>
+(()=>{const button=document.getElementById('makerBackToTop');const sync=()=>{button.hidden=window.scrollY<180};window.addEventListener('scroll',sync,{passive:true});window.addEventListener('pageshow',sync);button.addEventListener('click',()=>{window.scrollTo({top:0,left:0,behavior:'instant'});sync()});sync()})();
+</script>
 </html>
