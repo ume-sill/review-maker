@@ -895,4 +895,78 @@ main>aside.maker-editor input[type=file]::file-selector-button{font-size:12px!im
 <script>
 (()=>{const button=document.getElementById('makerBackToTop');const sync=()=>{button.hidden=window.scrollY<180};window.addEventListener('scroll',sync,{passive:true});window.addEventListener('pageshow',sync);button.addEventListener('click',()=>{window.scrollTo({top:0,left:0,behavior:'instant'});sync()});sync()})();
 </script>
+
+<style id="maker-scroll-stability">
+/* Prevent preview reflows from moving the editor's scroll anchor. */
+html,body,main,main>aside,main>section,#stage,#musicStage{overflow-anchor:none}
+html{scroll-behavior:auto}
+/* Dragging a slider should not drag the page along with it. */
+main input[type="range"]{touch-action:none}
+</style>
+<script id="maker-scroll-stability-script">
+(()=>{
+  const selector='main button,main summary,main input[type="range"],main input[type="checkbox"],main input[type="radio"],main select,main label';
+  const control=target=>{
+    const node=target instanceof Element?target.closest(selector):null;
+    if(!node)return null;
+    if(node.tagName==='LABEL'){
+      const input=node.control||node.querySelector('input');
+      return input&&/^(checkbox|radio|range)$/.test(input.type)?input:null;
+    }
+    return node;
+  };
+  const snapshot=()=>({x:window.scrollX,y:window.scrollY,inner:Array.from(document.querySelectorAll('main:not([hidden])>section,#stage,#musicStage')).map(el=>[el,el.scrollLeft,el.scrollTop])});
+  let gesture=null,pending=null,frame=0,version=0;
+  const restore=state=>{
+    if(Math.abs(window.scrollX-state.x)>0.5||Math.abs(window.scrollY-state.y)>0.5){
+      window.scrollTo({left:state.x,top:state.y,behavior:'instant'});
+    }
+    for(const [el,x,y] of state.inner)if(el.isConnected){if(el.scrollLeft!==x)el.scrollLeft=x;if(el.scrollTop!==y)el.scrollTop=y;}
+  };
+  function cancel(){version++;gesture=null;pending=null;if(frame){cancelAnimationFrame(frame);frame=0;}}
+  function schedule(state){
+    pending=state;
+    if(frame)return;
+    const stamp=version;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      if(stamp!==version||!pending)return;
+      const saved=pending;pending=null;restore(saved);
+      // Safari can apply focus/scroll changes at the following paint.
+      requestAnimationFrame(()=>{if(stamp===version&&!pending)restore(saved);});
+    });
+  }
+  document.addEventListener('pointerdown',e=>{
+    cancel();const el=control(e.target);if(!el)return;
+    gesture={el,state:snapshot(),id:e.pointerId,x:e.clientX,y:e.clientY,range:el.matches('input[type="range"]'),ended:false,time:performance.now()};
+  },true);
+  // Do not move the viewport to focus a non-text button. Keyboard focus is unaffected.
+  document.addEventListener('mousedown',e=>{
+    const el=control(e.target);
+    if(el&&el.matches('button,summary')&&e.button===0)e.preventDefault();
+  },true);
+  document.addEventListener('pointermove',e=>{
+    if(!gesture||gesture.id!==e.pointerId||gesture.range||gesture.ended)return;
+    if(Math.abs(e.clientY-gesture.y)>12||Math.abs(e.clientX-gesture.x)>12)cancel();
+  },true);
+  document.addEventListener('pointercancel',cancel,true);
+  document.addEventListener('pointerup',e=>{
+    if(gesture&&gesture.id===e.pointerId){gesture.ended=true;gesture.time=performance.now();}
+  },true);
+  const preserve=e=>{
+    const el=control(e.target);if(!el)return;
+    // Preserve the position captured before a tap or range drag, not a focus-induced jump.
+    const g=gesture;
+    const same=g&&g.el===el&&(!g.ended||performance.now()-g.time<700);
+    const state=same?g.state:(pending||snapshot());
+    schedule(state);
+  };
+  for(const type of ['click','input','change'])document.addEventListener(type,preserve,true);
+  // Never fight intentional scrolling, keyboard navigation, or the existing back-to-top button.
+  document.addEventListener('wheel',cancel,{capture:true,passive:true});
+  document.addEventListener('keydown',cancel,true);
+  document.addEventListener('touchstart',e=>{if(!control(e.target))cancel();},{capture:true,passive:true});
+  window.addEventListener('pagehide',cancel);
+})();
+</script>
 </html>
