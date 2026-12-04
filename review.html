@@ -419,11 +419,13 @@ function outerPreview(root,html,state,key){
  if(toggle){toggle.hidden=!enabled;toggle.closest('.maker-actions')?.classList.toggle('has-outer-background',enabled);toggle.textContent=root._showOuter?'카드 크게 보기':'배경 포함 보기';toggle.setAttribute('aria-pressed',String(!!root._showOuter));
  toggle.onclick=()=>{const card=root.querySelector('.ume-retro-review,.mc');if(!card)return;const y=window.scrollY,x=window.scrollX;root._showOuter=!root._showOuter;outerPreview(root,card.outerHTML,state,key);window.scrollTo(x,y);};}
 }
-// Use a separate, off-screen composition for export when editing in full-size mode.
+// Every background export uses its own off-screen composition. Never scale the live preview for capture.
 function outerCaptureStage(card,state,key){
  const root=card.closest('#preview,#musicPreview');if(!root||outerOptions(state,key).mode==='none')return null;
- const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:'+root.getBoundingClientRect().width+'px;pointer-events:none;z-index:-1';
- host.setAttribute('aria-hidden','true');host.innerHTML=outerMarkup(card.outerHTML,state,key);root.append(host);
+ const liveOuter=card.closest('.ume-outer-canvas');
+ const width=(liveOuter||root).getBoundingClientRect().width;
+ const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:'+width+'px;pointer-events:none;z-index:-1';
+ host.setAttribute('aria-hidden','true');host.inert=true;host.innerHTML=outerMarkup(card.outerHTML,state,key);document.body.append(host);
  const outer=host.querySelector('.ume-outer-canvas'),clone=host.querySelector('.ume-retro-review,.mc');outerFit(outer);return {host,outer,card:clone};
 }
 function outerExport(html,d,key){if(outerOptions(d,key).mode==='none')return html;return '<style>'+outerCss+'</style>\n'+outerMarkup(html,d,key)+'<scr'+'ipt>(function(){'+outerFit.toString()+';'+outerObserve.toString()+';document.querySelectorAll(".ume-outer-canvas").forEach(outerObserve)})();</scr'+'ipt>';}
@@ -899,20 +901,36 @@ async function captureCardFaithful(card,scale){
  ctx.getImageData(0,0,1,1);return canvas;
 }
 async function exportPNGCard(card,button,msg,name,state,key){
- button.disabled=true;let canvas,slot,oldScale,frame,outer,temporary;
+ if(!card||button.disabled)return;
+ button.disabled=true;let canvas,frame,temporary;
  try{
- if(state&&outerOptions(state,key).mode!=='none'&&!card.closest('.ume-outer-canvas')){temporary=outerCaptureStage(card,state,key);if(temporary){card=temporary.card;await document.fonts.ready;for(const img of card.querySelectorAll('img'))try{await img.decode()}catch{}outerFit(temporary.outer);}}
- outer=card.closest('.ume-outer-canvas');if(outer){outer.dataset.outerCapturing='true';const r=outer.getBoundingClientRect(),c=card.getBoundingClientRect();frame={width:r.width,height:r.height,cardWidth:c.width,cardHeight:c.height,cardX:c.left-r.left,cardY:c.top-r.top};slot=card.parentElement;oldScale=slot.style.getPropertyValue('--outer-fit-scale');slot.style.setProperty('--outer-fit-scale','1');}const snapshot=state?{...state}:null;
+ const snapshot=state?{...state}:null;
  msg.textContent='고해상도 PNG 준비 중…';
+ if(snapshot&&outerOptions(snapshot,key).mode!=='none'){
+   // Record the currently displayed composition before asynchronous loading.
+   const liveOuter=card.closest('.ume-outer-canvas');
+   const measure=(outer,el)=>{const r=outer.getBoundingClientRect(),c=el.getBoundingClientRect();return {width:r.width,height:r.height,cardWidth:c.width,cardHeight:c.height,cardX:c.left-r.left,cardY:c.top-r.top};};
+   if(liveOuter)frame=measure(liveOuter,card);
+   temporary=outerCaptureStage(card,snapshot,key);
+   if(!temporary)throw Error('저장용 캔버스를 만들지 못했습니다.');
+   card=temporary.card;
+   await document.fonts.ready;
+   for(const img of card.querySelectorAll('img'))try{await img.decode()}catch{}
+   outerFit(temporary.outer);
+   if(!frame)frame=measure(temporary.outer,card);
+   // Only the independent copy is unscaled for high resolution rasterization.
+   temporary.outer.dataset.outerCapturing='true';
+   card.parentElement.style.setProperty('--outer-fit-scale','1');
+ }
  const rect=card.getBoundingClientRect();
  const scale=Math.min(Math.max(3,devicePixelRatio||1,1800/rect.width),4096/Math.max(rect.width,rect.height),Math.sqrt(12000000/(rect.width*rect.height)));
  canvas=await captureCardFaithful(card,scale);
- if(slot){slot.style.setProperty('--outer-fit-scale',oldScale||'1');slot=null;delete outer.dataset.outerCapturing;outerFit(outer);}
  if(frame&&snapshot)canvas=await outerComposite(card,canvas,snapshot,key,frame);
  const blob=await new Promise((resolve,reject)=>{try{canvas.toBlob(b=>b?resolve(b):reject(Error('PNG 변환 실패')),'image/png')}catch(e){reject(e)}});
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);msg.textContent='PNG 저장 완료 ('+canvas.width+' × '+canvas.height+'px)';
- }catch(e){console.error(e);msg.textContent='PNG 저장 실패: '+(e?.message||String(e));}finally{if(slot)slot.style.setProperty('--outer-fit-scale',oldScale||'1');if(outer){delete outer.dataset.outerCapturing;outerFit(outer);}if(temporary)temporary.host.remove();if(canvas){canvas.width=0;canvas.height=0;}button.disabled=false;}
+ }catch(e){console.error(e);msg.textContent='PNG 저장 실패: '+(e?.message||String(e));}finally{if(temporary)temporary.host.remove();if(canvas){canvas.width=0;canvas.height=0;}button.disabled=false;}
 }
+
 </script>
 <style id="maker-ui-polish">
 /* Maker controls only — never included in card HTML or PNG capture. */
