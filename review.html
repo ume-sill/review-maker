@@ -85,7 +85,7 @@
 .ume-retro-review .screen{border:1px solid var(--tone-a4b98b,#a4b98b);box-shadow:0 4px 10px #0003;isolation:isolate}.ume-retro-review .screen>img{display:block;clip-path:none}
 
 /* Keep browser bottom corners rounded independently of Comment. */
-.ume-retro-review .body{border-radius:0;padding-bottom:0}.ume-retro-review>.rb-chrome,.ume-retro-review>.body{display:block;width:100%;max-width:none;margin:0;border:0;box-sizing:border-box}.ume-retro-review .window{isolation:isolate}.ume-retro-review .window>.bar,.ume-retro-review .window>.info-body,.ume-retro-review .window>.comment-toggle,.ume-retro-review .window>.comment-text,.ume-retro-review .window>.status{width:100%;margin-left:0;margin-right:0;box-sizing:border-box}.ume-retro-review .info>.bar,.ume-retro-review .comment-toggle{clip-path:none}.ume-retro-review .comment:not([open])>.comment-toggle{clip-path:none}.ume-retro-review .comment>.status{clip-path:none}
+.ume-retro-review .body{border-radius:0;padding-bottom:0}.ume-retro-review>.rb-chrome,.ume-retro-review>.body{display:block;width:100%;max-width:none;margin:0;border:0;box-sizing:border-box}.ume-retro-review .window{isolation:isolate}.ume-retro-review .window>.bar,.ume-retro-review .window>.info-body,.ume-retro-review .window>.comment-toggle,.ume-retro-review .window>.comment-text,.ume-retro-review .window>.status,.ume-retro-review .comment-toggle>.bar{width:auto;min-width:0;max-width:none;align-self:stretch;margin-left:0;margin-right:0;box-sizing:border-box;background-clip:border-box}.ume-retro-review .info>.bar,.ume-retro-review .comment-toggle{clip-path:none}.ume-retro-review .comment:not([open])>.comment-toggle{clip-path:none}.ume-retro-review .comment>.status{clip-path:none}
 
 .ume-retro-review .poster-slot{display:flex;align-items:flex-start;width:100%;position:relative;top:var(--poster-offset-y,0px);margin:0 0 var(--poster-bottom-gap,6px);--poster-limit:var(--poster-height,135px)}
 .ume-retro-review .poster-spacer{min-width:0;flex-basis:0;flex-shrink:1}.ume-retro-review .poster-spacer:first-child{flex-grow:var(--poster-left,1)}.ume-retro-review .poster-spacer:last-child{flex-grow:var(--poster-right,1)}
@@ -714,6 +714,34 @@ async function captureCardFaithful(card,scale){
    if(customWindow)set(clonedCard,{'border-color':'transparent','border-radius':'0','box-shadow':'none','overflow':'hidden'});
    else set(clonedCard,{'border':'0','border-radius':'0','background':'transparent','box-shadow':'none','overflow':'hidden'});
    if(!customWindow)for(const el of clonedCard.children){if(el.localName==='style')continue; if(el.matches('.rb-chrome,.body,.toolbar,.music-content'))set(el,{'width':'100%','max-width':'none','margin-left':'0','margin-right':'0','border-left':'0','border-right':'0','border-radius':'0','box-sizing':'border-box'});}
+   // Inner panel sections must use the same containing width in SVG/PNG as in HTML.
+   // Computed pixel widths copied independently by html-to-image can leave thin seams on WebKit.
+   if(card.matches('.ume-retro-review')){
+     const panelSelectors=['.window.info','.window.comment'];
+     for(const selector of panelSelectors){
+       const livePanel=card.querySelector(selector), panel=clonedCard.querySelector(selector);
+       if(!livePanel||!panel)continue;
+       set(panel,{'overflow':'hidden','box-sizing':'border-box','isolation':'isolate'});
+       for(const part of panel.querySelectorAll(':scope > .bar,:scope > .info-body,:scope > .comment-toggle,:scope > .comment-text,:scope > .status,:scope > .comment-toggle > .bar')){
+         set(part,{'width':'auto','min-width':'0','max-width':'none','align-self':'stretch','margin-left':'0','margin-right':'0','box-sizing':'border-box','background-clip':'border-box'});
+       }
+       // Let only the painted header extend one CSS pixel past each inner edge.
+       // The surrounding rounded panel clips it; symmetric padding preserves text alignment.
+       // This also prevents a pale stripe from fractional SVG rasterization at either side.
+       const header=panel.querySelector(':scope > .bar,:scope > .comment-toggle > .bar');
+       const liveHeader=livePanel.querySelector(':scope > .bar,:scope > .comment-toggle > .bar');
+       if(header&&liveHeader){
+         const hc=getComputedStyle(liveHeader),bleed=1;
+         set(header,{'width':'calc(100% + 2px)','min-width':'0','max-width':'none','margin-left':'-1px','margin-right':'-1px','padding-left':((parseFloat(hc.paddingLeft)||0)+bleed)+'px','padding-right':((parseFloat(hc.paddingRight)||0)+bleed)+'px'});
+         // Keep absolute-positioned title icons at their original offsets.
+         const originals=[...liveHeader.children],copies=[...header.children].filter(n=>n.localName!=='style');
+         if(originals.length===copies.length)originals.forEach((n,i)=>{
+           const c=getComputedStyle(n);if(c.position!=='absolute')return;
+           for(const side of ['left','right'])if(c[side]!=='auto'&&Number.isFinite(parseFloat(c[side])))copies[i].style.setProperty(side,(parseFloat(c[side])+bleed)+'px','important');
+         });
+       }
+     }
+   }
    const screen=clonedCard.querySelector('.screen'), liveScreen=card.querySelector('.screen'), photo=screen?.querySelector(':scope > img'), livePhoto=liveScreen?.querySelector(':scope > img');
    if(screen&&liveScreen){
      set(screen,{'box-shadow':'none','background-color':'transparent','background-clip':'padding-box','outline':'none'});
