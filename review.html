@@ -246,7 +246,7 @@
 @container(max-width:600px){.ume-retro-review .screen>.affection-meter{--affection-gauge-width:34px;--affection-row-height:6px;--affection-glyph-size:6px}}
 
 /* Optional two-color theme; single-color presets are unchanged. */
-.ume-retro-review[data-theme-mode="gradient"] :is(.rb-chrome,.metal,.bar,.comment-label){background:linear-gradient(180deg,#ffffff66,transparent 48%,#00000008),var(--pair-chrome);color:#404040;text-shadow:0 1px #ffffffa0}
+.ume-retro-review[data-theme-mode="gradient"]:not([data-window-preset="classic"]) :is(.rb-chrome,.metal,.bar,.comment-label){background:linear-gradient(180deg,#ffffff66,transparent 48%,#00000008),var(--pair-chrome);color:#404040;text-shadow:0 1px #ffffffa0}
 .ume-retro-review[data-theme-mode="gradient"][data-window-preset="glass-milky"] :is(.rb-chrome,.metal,.bar,.comment-label){background:linear-gradient(180deg,#ffffff8c,transparent),var(--pair-chrome-milk)}
 .ume-retro-review[data-theme-mode="gradient"][data-window-preset="aero"] :is(.rb-chrome,.metal,.bar,.comment-label){background:linear-gradient(112deg,#ffffffa0 0%,#ffffff12 39%,#ffffffae 50%,#ffffff1a 61%,#ffffff84 100%),var(--pair-chrome)}
 </style><style>
@@ -652,7 +652,7 @@ function markup(preview=false){let d=preview?{...data}:data;if(preview)for(const
 .mc:is([data-window-preset="glass-milky"],[data-window-preset="aero"]) :is(.art-frame,.art-placeholder-frame,.music-content .body>div){box-shadow:0 0 0 1px #ffffffcf,0 3px 7px #00000015}
 
 /* Optional two-color theme; single-color presets are unchanged. */
-.mc[data-theme-mode="gradient"] :is(.rb-chrome,.metal,.bar,.comment-label){background:linear-gradient(180deg,#ffffff66,transparent 48%,#00000008),var(--pair-chrome);color:#404040;text-shadow:0 1px #ffffffa0}
+.mc[data-theme-mode="gradient"]:not([data-window-preset="classic"]) :is(.rb-chrome,.metal,.bar,.comment-label){background:linear-gradient(180deg,#ffffff66,transparent 48%,#00000008),var(--pair-chrome);color:#404040;text-shadow:0 1px #ffffffa0}
 .mc[data-theme-mode="gradient"][data-window-preset="glass-milky"] :is(.rb-chrome,.metal,.bar,.comment-label){background:linear-gradient(180deg,#ffffff8c,transparent),var(--pair-chrome-milk)}
 .mc[data-theme-mode="gradient"][data-window-preset="aero"] :is(.rb-chrome,.metal,.bar,.comment-label){background:linear-gradient(112deg,#ffffffa0 0%,#ffffff12 39%,#ffffffae 50%,#ffffff1a 61%,#ffffff84 100%),var(--pair-chrome)}
 .mc[data-theme-mode="gradient"] .music-content .toolbar{background:linear-gradient(180deg,#ffffff5c,transparent),var(--pair-accent)}
